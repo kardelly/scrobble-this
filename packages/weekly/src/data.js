@@ -10,8 +10,10 @@ export function createDataSource({ supabaseUrl, serviceKey, fetchImpl = fetch })
   }
 
   return {
-    async findUser(handle) {
-      const rows = await get(`users?handle=eq.${encodeURIComponent(handle)}&select=id,handle&limit=1`);
+    /** Aceita o DID (estável, recomendado) ou o handle (pode mudar). */
+    async findUser(identifier) {
+      const column = String(identifier).startsWith('did:') ? 'did' : 'handle';
+      const rows = await get(`users?${column}=eq.${encodeURIComponent(identifier)}&select=id,handle&limit=1`);
       return rows[0] ?? null;
     },
 

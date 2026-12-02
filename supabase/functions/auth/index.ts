@@ -3,9 +3,12 @@ import { JoseKey } from 'npm:@atproto/jwk-jose@0.2.5';
 import { createAuthHandler, createHandleLookup } from '../_shared/oauth/handler.js';
 import { createGuardedFetch } from '../_shared/oauth/guarded-fetch.js';
 import { createMemoryStore, createStateDb, createStateStore } from '../_shared/oauth/stores.js';
+import { createUserDb } from '../_shared/oauth/user-db.js';
+import { createPanel } from '../_shared/oauth/panel.js';
 
 // Publicada no GitHub Pages; o Bluesky busca este mesmo endereço para conhecer o app.
 const DEFAULT_CLIENT_ID = 'https://kardelly.github.io/scrobble-this/oauth/client-metadata.json';
+const SITE_URL = 'https://kardelly.github.io/scrobble-this';
 
 function required(name: string): string {
   const value = Deno.env.get(name);
@@ -46,10 +49,20 @@ async function build() {
     },
   });
 
+  const userDb = createUserDb({
+    supabaseUrl: required('SUPABASE_URL'),
+    serviceKey: required('SUPABASE_SERVICE_ROLE_KEY'),
+  });
+  const panel = createPanel({ db: userDb, siteUrl: SITE_URL });
+
   return createAuthHandler({
     client,
     lookupHandle: createHandleLookup(guardedFetch),
     purgeOldStates: () => db.purge(new Date(Date.now() - 60 * 60_000).toISOString()),
+    onLoginSuccess: panel.finishLogin,
+    // Quem está no navegador volta ao painel com uma mensagem, em vez de ver JSON.
+    fail: (code: string) => Response.redirect(`${SITE_URL}/painel.html?erro=${encodeURIComponent(code)}`, 302),
+    panel,
   });
 }
 

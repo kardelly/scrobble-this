@@ -1,0 +1,129 @@
+const SESSION_TTL_MS = 12 * 60 * 60_000;
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const toHex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+const toBase64Url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/**
+ * Painel: sessão de quem entrou pelo Bluesky e as ações da conta (ver, gerar token, apagar).
+ * A sessão é um token aleatório que o navegador guarda e o banco guarda só como hash.
+ * Autenticação por cabeçalho Authorization (sem cookies), então não há CSRF.
+ */
+export function createPanel({ db, siteUrl, now = () => Date.now(), randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n)) }) {
+  const origin = new URL(siteUrl).origin;
+
+  const corsHeaders = (request) => {
+    const headers = { vary: 'Origin' };
+    if (request.headers.get('origin') === origin) headers['access-control-allow-origin'] = origin;
+    return headers;
+  };
+
+  const reply = (request, body, status = 200) =>
+    new Response(body === null ? null : JSON.stringify(body), {
+      status,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...corsHeaders(request) },
+    });
+
+  async function authenticate(request) {
+    const token = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+    if (!token) return null;
+    const tokenHash = await sha256Hex(token);
+    const session = await db.findSession(tokenHash);
+    if (!session || Date.parse(session.expires_at) <= now()) return null;
+    const user = await db.getUser(session.user_id);
+    return user ? { user, tokenHash } : null;
+  }
+
+  /** Depois que o Bluesky confirmou a conta: cria o usuário e a sessão, e volta ao painel. */
+  async function finishLogin({ did, handle }) {
+    const { id } = await db.upsertUser({ did, handle });
+    await db.purgeSessions(new Date(now()).toISOString());
+
+    const sessionToken = `ps_${toBase64Url(randomBytes(32))}`;
+    await db.createSession({
+      userId: id,
+      tokenHash: await sha256Hex(sessionToken),
+      expiresAt: new Date(now() + SESSION_TTL_MS).toISOString(),
+    });
+
+    // O token vai no fragmento (#), que o navegador não envia a servidor nenhum.
+    return new Response(null, {
+      status: 302,
+      headers: { location: `${siteUrl}/painel.html#s=${sessionToken}`, 'cache-control': 'no-store' },
+    });
+  }
+
+  const ROUTES = new Set(['/me', '/me/token', '/logout']);
+
+  /** Devolve null quando a rota não é do painel. */
+  async function handle(request, route) {
+    if (!ROUTES.has(route)) return null;
+
+    if (request.method === 'OPTIONS') {
+      const allowed = request.headers.get('origin') === origin;
+      return new Response(null, {
+        status: 204,
+        headers: {
+          ...corsHeaders(request),
+          ...(allowed
+            ? { 'access-control-allow-methods': 'GET, POST, DELETE', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '600' }
+            : {}),
+        },
+      });
+    }
+
+    try {
+      const auth = await authenticate(request);
+      if (!auth) return reply(request, { ok: false, error: 'sessao_invalida' }, 401);
+      const { user, tokenHash } = auth;
+
+      if (route === '/me' && request.method === 'GET') {
+        const stats = await db.scrobbleStats(user.id);
+        return reply(request, {
+          ok: true,
+          did: user.did,
+          handle: user.handle,
+          has_token: user.has_token,
+          member_since: user.created_at,
+          scrobbles: stats.total,
+          last_scrobble_at: stats.last,
+        });
+      }
+
+      if (route === '/me' && request.method === 'DELETE') {
+        let body = null;
+        try {
+          body = await request.json();
+        } catch {
+          // corpo ausente ou inválido cai na checagem abaixo
+        }
+        if (body?.confirm !== 'apagar-tudo') return reply(request, { ok: false, error: 'confirmacao_ausente' }, 400);
+        await db.deleteUser(user.id);
+        return reply(request, null, 204);
+      }
+
+      if (route === '/me/token' && request.method === 'POST') {
+        const token = `sc_${toHex(randomBytes(24))}`;
+        await db.setTokenHash(user.id, await sha256Hex(token));
+        // O token só existe aqui: o banco guarda o hash e não há como mostrá-lo de novo.
+        return reply(request, { ok: true, token });
+      }
+
+      if (route === '/logout' && request.method === 'POST') {
+        await db.deleteSession(tokenHash);
+        return reply(request, null, 204);
+      }
+
+      return reply(request, { ok: false, error: 'metodo_nao_permitido' }, 405);
+    } catch (err) {
+      console.error('painel falhou:', err?.message);
+      return reply(request, { ok: false, error: 'erro_interno' }, 500);
+    }
+  }
+
+  return { finishLogin, handle };
+}

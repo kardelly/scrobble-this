@@ -11,14 +11,26 @@ const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /**
- * Rotas do login. O cliente OAuth é injetado: em produção é o da biblioteca oficial,
- * nos testes é um falso. A confirmação de que a conta é de quem diz ser (DID, servidor
- * da conta e emissor) acontece dentro de `client.callback`, nunca aqui.
+ * Rotas do login e do painel. O cliente OAuth é injetado: em produção é o da biblioteca
+ * oficial, nos testes é um falso. A confirmação de que a conta é de quem diz ser (DID,
+ * servidor da conta e emissor) acontece dentro de `client.callback`, nunca aqui.
+ *
+ * - onLoginSuccess({did, handle}): o que fazer com a conta confirmada (padrão: devolver JSON).
+ * - fail(code, status): como mostrar um erro (padrão: JSON; em produção, volta ao site).
+ * - panel.handle(request, route): rotas do painel; devolve null se a rota não for dele.
  */
-export function createAuthHandler({ client, lookupHandle, purgeOldStates = async () => {}, log = console.error }) {
+export function createAuthHandler({
+  client,
+  lookupHandle,
+  purgeOldStates = async () => {},
+  onLoginSuccess,
+  fail = (code, status) => json({ ok: false, error: code }, status),
+  panel,
+  log = console.error,
+}) {
   async function login(url) {
     const handle = normalizeHandle(url.searchParams.get('handle'));
-    if (!handle) return json({ ok: false, error: 'handle_invalido' }, 400);
+    if (!handle) return fail('handle_invalido', 400);
 
     try {
       await purgeOldStates();
@@ -26,13 +38,13 @@ export function createAuthHandler({ client, lookupHandle, purgeOldStates = async
       return Response.redirect(target.toString(), 302);
     } catch (err) {
       log('auth/login falhou:', err?.message);
-      return json({ ok: false, error: 'login_indisponivel' }, 502);
+      return fail('login_indisponivel', 502);
     }
   }
 
   async function callback(url) {
     // A pessoa recusou ou o Bluesky devolveu erro: não há o que confirmar.
-    if (url.searchParams.get('error')) return json({ ok: false, error: 'login_cancelado' }, 400);
+    if (url.searchParams.get('error')) return fail('login_cancelado', 400);
 
     let session;
     try {
@@ -40,7 +52,7 @@ export function createAuthHandler({ client, lookupHandle, purgeOldStates = async
     } catch (err) {
       // Não registra os parâmetros: eles carregam o código de autorização.
       log('auth/callback falhou:', err?.name, err?.message);
-      return json({ ok: false, error: 'login_falhou' }, 400);
+      return fail('login_falhou', 400);
     }
 
     const did = session.did;
@@ -57,14 +69,26 @@ export function createAuthHandler({ client, lookupHandle, purgeOldStates = async
     } catch {
       // O handle é só para exibir; a identidade é o DID.
     }
-    return json({ ok: true, did, handle });
+
+    if (!onLoginSuccess) return json({ ok: true, did, handle });
+    try {
+      return await onLoginSuccess({ did, handle });
+    } catch (err) {
+      log('auth/callback: falha ao abrir a sessão do painel:', err?.message);
+      return fail('erro_interno', 500);
+    }
   }
 
   return async function handle(request) {
-    if (request.method !== 'GET') return json({ ok: false, error: 'metodo_nao_permitido' }, 405);
     const url = new URL(request.url);
     const route = url.pathname.match(/(?:^|\/)auth(\/.*)?$/)?.[1] ?? url.pathname;
 
+    if (panel) {
+      const response = await panel.handle(request, route);
+      if (response) return response;
+    }
+
+    if (request.method !== 'GET') return json({ ok: false, error: 'metodo_nao_permitido' }, 405);
     if (route === '/login') return login(url);
     if (route === '/callback') return callback(url);
     if (route === '/health') return json({ ok: true });

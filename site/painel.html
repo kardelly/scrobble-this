@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel · scrobble-this</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#7a3fb5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2a1745" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%237a3fb5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="doc-head">
+    <div class="wrap">
+      <div class="bar">
+        <a class="mark" href="./" aria-label="scrobble-this, página inicial">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>
+          scrobble-this
+        </a>
+        <nav aria-label="Principal">
+          <a href="./">Início</a>
+          <a href="privacidade.html">Privacidade</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap panel">
+    <p id="status" class="notice" role="status" aria-live="polite" hidden></p>
+
+    <section id="view-loading" aria-label="Carregando">
+      <p class="muted">Carregando…</p>
+    </section>
+
+    <section id="view-login" hidden aria-labelledby="t-login">
+      <h1 id="t-login">Entrar</h1>
+      <p class="muted">Use a sua conta do Bluesky para ver o seu histórico e gerar o token da extensão.</p>
+      <form id="login-form" novalidate>
+        <label for="handle">Seu handle do Bluesky</label>
+        <input id="handle" name="handle" type="text" inputmode="url" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="voce.bsky.social" required>
+        <p id="handle-error" class="field-error" hidden></p>
+        <button class="btn btn-solid" type="submit">Entrar com Bluesky</button>
+      </form>
+      <p class="note">O Bluesky vai pedir só para confirmar quem você é. Não temos acesso para postar nem para ler nada da sua conta.</p>
+    </section>
+
+    <section id="view-panel" hidden aria-labelledby="t-panel">
+      <h1 id="t-panel">Olá, <span id="who"></span></h1>
+      <p id="stats" class="muted"></p>
+
+      <h2>Token da extensão</h2>
+      <p id="token-explain" class="muted"></p>
+      <button id="make-token" class="btn btn-solid" type="button">Gerar token</button>
+
+      <div id="token-box" class="token-box" hidden>
+        <p class="token-warn"><strong>Copie agora.</strong> Este token não aparece de novo.</p>
+        <div class="token-row">
+          <code id="token-value" tabindex="0" aria-label="Seu token"></code>
+          <button id="copy-token" class="btn btn-ghost" type="button">Copiar</button>
+        </div>
+        <p class="note">Cole na tela de configurações da extensão, junto com a URL da API: <code>https://hakkzimswrcgyieptykr.supabase.co/functions/v1/api</code></p>
+      </div>
+
+      <h2>Conta</h2>
+      <div class="actions-row">
+        <button id="logout" class="btn btn-ghost" type="button">Sair</button>
+        <button id="ask-delete" class="btn btn-danger" type="button">Apagar meus dados</button>
+      </div>
+
+      <div id="confirm-delete" class="confirm" hidden role="group" aria-labelledby="t-confirm">
+        <h3 id="t-confirm">Apagar tudo?</h3>
+        <p>Isso apaga o seu histórico de músicas e a sua conta aqui, e não dá para desfazer. Os posts que já foram para o seu Bluesky continuam lá.</p>
+        <div class="actions-row">
+          <button id="cancel-delete" class="btn btn-ghost" type="button">Cancelar</button>
+          <button id="do-delete" class="btn btn-danger" type="button">Apagar tudo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="row">
+        <strong>scrobble-this</strong>
+        <nav aria-label="Rodapé">
+          <a href="./">Início</a>
+          <a href="privacidade.html">Privacidade</a>
+          <a href="https://github.com/kardelly/scrobble-this">GitHub</a>
+        </nav>
+      </div>
+      <p>Projeto independente, sem vínculo com YouTube, Google ou Bluesky. Esses nomes pertencem aos seus donos.</p>
+    </div>
+  </footer>
+
+  <script src="painel.js"></script>
+</body>
+</html>

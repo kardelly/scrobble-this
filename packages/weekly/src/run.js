@@ -4,7 +4,7 @@
 //
 // Variáveis de ambiente (nunca no código):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   acesso ao banco
-//   SCROBBLER_USER                            handle do usuário na tabela users
+//   SCROBBLER_USER                            DID (recomendado, não muda) ou handle do usuário
 //   BSKY_HANDLE, BSKY_APP_PASSWORD            só para --publish
 //   PROFILE_URL (opcional), TZ_LABEL (opcional, padrão America/Sao_Paulo)
 //   MIN_TRACKS (opcional, padrão 5): mínimo de músicas na semana para gerar o post

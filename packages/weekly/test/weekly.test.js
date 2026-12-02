@@ -129,6 +129,16 @@ test('fonte de dados pagina de 1000 em 1000', async () => {
   assert.match(urls[0], /played_at=gte\.2026-11-24/);
 });
 
+test('findUser procura por DID quando recebe um DID e por handle nos outros casos', async () => {
+  const urls = [];
+  const fetchImpl = async (url) => (urls.push(url), new Response(JSON.stringify([{ id: 'u1', handle: 'x' }]), { status: 200 }));
+  const src = createDataSource({ supabaseUrl: 'https://p.supabase.co', serviceKey: 'k', fetchImpl });
+  assert.deepEqual(await src.findUser('did:plc:abc123'), { id: 'u1', handle: 'x' });
+  await src.findUser('fulano.bsky.social');
+  assert.match(urls[0], /users\?did=eq\.did%3Aplc%3Aabc123&/);
+  assert.match(urls[1], /users\?handle=eq\.fulano\.bsky\.social&/);
+});
+
 test('fonte de dados falha com mensagem clara e sem vazar a chave', async () => {
   const fetchImpl = async () => new Response('x', { status: 500 });
   const src = createDataSource({ supabaseUrl: 'https://p.supabase.co', serviceKey: 'SEGREDO', fetchImpl });
