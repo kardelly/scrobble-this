@@ -3,16 +3,55 @@
   "name": "Music Scrobbler",
   "version": "0.1.0",
   "description": "Registra as músicas que você ouve no YouTube Music.",
-  "permissions": ["storage", "alarms"],
-  "host_permissions": ["https://music.youtube.com/*", "https://*.supabase.co/*"],
-  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://music.youtube.com/*",
+    "https://hakkzimswrcgyieptykr.supabase.co/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
   "content_scripts": [
     {
-      "matches": ["https://music.youtube.com/*"],
-      "js": ["content.js"],
+      "matches": [
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://kardelly.github.io/scrobble-this/painel.html*"
+      ],
+      "js": [
+        "config.js",
+        "connect.js"
+      ],
       "run_at": "document_idle"
     }
   ],
-  "action": { "default_title": "Music Scrobbler", "default_popup": "popup.html" },
-  "options_ui":{ "page": "options.html", "open_in_tab": true }
+  "action": {
+    "default_title": "Music Scrobbler",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/idle-16.png",
+      "32": "icons/idle-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
 }

@@ -28,10 +28,11 @@
   <body>
     <main>
       <h1>Music Scrobbler</h1>
-      <p class="lead muted">Registra o que você ouve no YouTube Music.</p>
+      <p class="lead muted">Normalmente você não precisa desta tela: entre no painel do site e clique em <strong>Conectar extensão</strong>. Use os campos abaixo só para testes.</p>
 
       <label for="apiUrl">URL da API</label>
-      <input id="apiUrl" type="url" placeholder="https://SEU-PROJETO.supabase.co/functions/v1/api" autocomplete="off" spellcheck="false" />
+      <input id="apiUrl" type="url" placeholder="(padrão do projeto)" autocomplete="off" spellcheck="false" />
+      <p class="help muted">Deixe em branco para usar o endereço padrão.</p>
 
       <label for="token">Token pessoal</label>
       <input id="token" type="password" autocomplete="off" spellcheck="false" />
@@ -42,6 +43,7 @@
         <span id="result" role="status"></span>
       </div>
     </main>
+    <script src="config.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

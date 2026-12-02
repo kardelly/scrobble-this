@@ -4,7 +4,7 @@
   --muted: #7b7889;
   --line: #ecebf1;
   --soft: #f6f5f9;
-  --accent: #7a3fb5;
+  --accent: #ea580c; /* laranja com contraste 3,5:1 sobre branco (gráficos) */
   --ok: #1d9e75;
   --warn: #ba7517;
   --err: #d4423f;
@@ -17,7 +17,7 @@
     --muted: #9a97a8;
     --line: #2a2736;
     --soft: #1f1c2b;
-    --accent: #b184e6;
+    --accent: #ff8a3d;
     --ok: #4cc9a0;
     --warn: #e0a64a;
     --err: #f07a77;

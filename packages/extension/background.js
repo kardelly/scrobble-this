@@ -1,12 +1,18 @@
 // Envia scrobbles para a API. Se falhar (offline, API fora), guarda numa fila
 // local e tenta de novo no próximo scrobble ou a cada minuto.
 
+import './config.js';
+import { computeIconState, iconKey } from './icon-state.js';
+import { drawIcon } from './icon-draw.js';
+
 const QUEUE_KEY = 'queue';
+const { API_URL, SITE_ORIGIN, PANEL_URL, TOKEN_RE } = globalThis.SCROBBLER_CONFIG;
 const MAX_QUEUE = 500;
 
 async function getConfig() {
   const { apiUrl, token } = await chrome.storage.local.get(['apiUrl', 'token']);
-  return { apiUrl: apiUrl?.replace(/\/$/, ''), token };
+  // A URL vem embutida; o campo nas opções avançadas só existe para testes.
+  return { apiUrl: (apiUrl || API_URL).replace(/\/$/, ''), token };
 }
 
 const dayKey = () => new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD, horário local
@@ -52,10 +58,13 @@ async function flush() {
       remaining.push(item);
     }
   }
-  await chrome.storage.local.set({
-    [QUEUE_KEY]: remaining,
-    ...(remaining.length ? { status: 'offline' } : {}),
-  });
+  // Fila vazia tira o aviso de "sem conexão", mesmo quando os itens saíram por descarte
+  // (e não por um envio bem-sucedido). O aviso de token inválido não é apagado aqui.
+  const { status } = await chrome.storage.local.get('status');
+  let nextStatus = status;
+  if (remaining.length) nextStatus = 'offline';
+  else if (status === 'offline') nextStatus = 'ok';
+  await chrome.storage.local.set({ [QUEUE_KEY]: remaining, status: nextStatus });
 }
 
 async function enqueue(payload) {
@@ -65,9 +74,71 @@ async function enqueue(payload) {
   await flush();
 }
 
-chrome.runtime.onMessage.addListener((message) => {
-  if (message?.type === 'scrobble') enqueue(message.payload);
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === 'scrobble') {
+    // Só aceita scrobbles vindos do YouTube Music.
+    if (sender.origin === 'https://music.youtube.com') enqueue(message.payload);
+    return false;
+  }
+
+  if (message?.type === 'connect') {
+    // Só aceita o token vindo da página do painel do projeto, e no formato certo.
+    const fromPanel = sender.origin === SITE_ORIGIN && String(sender.url ?? '').startsWith(PANEL_URL);
+    if (!fromPanel || !TOKEN_RE.test(message.token ?? '')) {
+      sendResponse({ ok: false });
+      return false;
+    }
+    chrome.storage.local
+      .set({ token: message.token, status: 'ok' })
+      .then(() => chrome.storage.local.remove('apiUrl')) // volta para a URL embutida
+      .then(() => flush())
+      .then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false }));
+    return true; // resposta assíncrona
+  }
+  return false;
 });
 
 chrome.alarms?.create?.('flush', { periodInMinutes: 1 });
 chrome.alarms?.onAlarm.addListener((a) => a.name === 'flush' && flush());
+
+// ---------- ícone da barra ----------
+// O desenho só é refeito quando o estado visual muda (passo do anel, ponto); a dica pode
+// mudar a cada atualização do player sem custo de redesenho.
+let lastIcon = null;
+let lastTitle = null;
+
+async function refreshIcon() {
+  const data = await chrome.storage.local.get(['apiUrl', 'token', 'status', QUEUE_KEY, 'nowPlaying']);
+  const state = computeIconState({
+    configured: Boolean(data.token),
+    status: data.status,
+    queueLength: data[QUEUE_KEY]?.length ?? 0,
+    nowPlaying: data.nowPlaying,
+    now: Date.now(),
+  });
+
+  const key = iconKey(state);
+  if (key !== lastIcon) {
+    lastIcon = key;
+    await chrome.action.setIcon({ imageData: { 16: drawIcon(16, state), 32: drawIcon(32, state) } });
+  }
+  const title = `Music Scrobbler: ${state.title}`;
+  if (title !== lastTitle) {
+    lastTitle = title;
+    await chrome.action.setTitle({ title });
+  }
+}
+
+const ICON_KEYS = ['apiUrl', 'token', 'status', QUEUE_KEY, 'nowPlaying'];
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && ICON_KEYS.some((k) => k in changes)) refreshIcon().catch(() => {});
+});
+
+// Quando a aba do YouTube Music fecha, o player para de dar notícia; a checagem periódica
+// leva o ícone de volta para "ocioso" (o Chrome não deixa alarmes mais frequentes que 30s).
+chrome.alarms?.create?.('icon', { periodInMinutes: 0.5 });
+chrome.alarms?.onAlarm.addListener((a) => a.name === 'icon' && refreshIcon().catch(() => {}));
+chrome.runtime.onStartup?.addListener(() => refreshIcon().catch(() => {}));
+chrome.runtime.onInstalled?.addListener(() => refreshIcon().catch(() => {}));
+refreshIcon().catch(() => {});

@@ -29,4 +29,4 @@ Quieto, afiado, analógico. Voz direta e calorosa, sem entusiasmo de vendedor. R
 2. Honestidade sobre o estado: o projeto está em desenvolvimento e a página diz isso sem esconder.
 3. Privacidade é parte do produto, não rodapé: o que é guardado, o que não é e como apagar aparecem com destaque.
 4. Pouco texto, cada palavra trabalha. Sem travessões, sem jargão técnico na frente.
-5. Claro e escuro seguem o sistema da pessoa, com o mesmo roxo como voz nos dois.
+5. Claro e escuro seguem o sistema da pessoa, com o roxo escuro como base e o laranja como cor de ação e de progresso nos dois.

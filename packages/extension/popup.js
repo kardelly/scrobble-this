@@ -1,7 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const STALE_MS = 10_000;
+const { PANEL_URL } = globalThis.SCROBBLER_CONFIG;
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const openPanel = () => chrome.tabs.create({ url: PANEL_URL });
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -27,7 +29,7 @@ function renderEmpty(title, body, action) {
   $('now').replaceChildren(box);
 }
 
-function renderTrack(np, configured) {
+function renderTrack(np, connected) {
   const cover = el('img', 'cover');
   cover.alt = '';
   if (np.cover?.startsWith('https://')) cover.src = np.cover;
@@ -39,11 +41,10 @@ function renderTrack(np, configured) {
   bar.append(fill);
 
   let hint;
-  if (np.scrobbled) hint = configured ? 'Registrado' : 'Guardado na fila até configurar';
+  if (np.scrobbled) hint = connected ? 'Registrado' : 'Guardado na fila até conectar';
   else if (!np.playing) hint = 'Pausado';
   else if (np.needed) hint = `Registra em ${fmt(Math.max(0, np.needed - np.played))}`;
   else hint = 'Faixa curta demais para registrar';
-  if (!configured && !np.scrobbled) hint += ' · sem configuração';
 
   const meta = el('div', 'meta');
   meta.append(el('div', 'title', np.title), el('div', 'artist', np.artist), bar, el('div', 'hint', hint));
@@ -54,31 +55,34 @@ function renderTrack(np, configured) {
 }
 
 async function render() {
-  const data = await chrome.storage.local.get(['apiUrl', 'token', 'nowPlaying', 'today', 'status', 'queue']);
-  const configured = Boolean(data.apiUrl && data.token);
+  const data = await chrome.storage.local.get(['token', 'nowPlaying', 'today', 'status', 'queue']);
+  const connected = Boolean(data.token);
   const today = data.today?.date === new Date().toLocaleDateString('sv-SE') ? data.today.count : 0;
   const queued = data.queue?.length ?? 0;
 
   $('today').textContent = `Hoje: ${today}`;
   $('queue').textContent = queued ? `Na fila: ${queued}` : '';
 
-  if (!configured) setStatus('warn', 'Não configurado');
-  else if (data.status === 'invalid-token') setStatus('err', 'Token inválido');
+  const invalidToken = connected && data.status === 'invalid-token';
+  if (!connected) setStatus('warn', 'Não conectada');
+  else if (invalidToken) setStatus('err', 'Conexão expirada');
   else if (data.status === 'offline' || queued) setStatus('warn', 'Sem conexão com a API');
   else setStatus('ok', 'Conectado');
 
-  // A faixa aparece mesmo sem configuração, para dar para conferir a captura.
+  const connectAction = { label: 'Conectar', onClick: openPanel };
+  if (!connected) {
+    return renderEmpty('Conecte a extensão', 'Entre no painel com o seu Bluesky e clique em "Conectar extensão". As músicas ouvidas até lá ficam guardadas.', connectAction);
+  }
+  if (invalidToken) {
+    return renderEmpty('Conecte de novo', 'A conexão desta extensão não vale mais. Entre no painel e clique em "Conectar extensão".', connectAction);
+  }
+
   const np = data.nowPlaying;
-  if (np && Date.now() - np.updatedAt < STALE_MS) renderTrack(np, configured);
-  else if (!configured) {
-    renderEmpty('Quase lá', 'Informe a URL da API e o seu token para começar a registrar.', {
-      label: 'Configurar',
-      onClick: () => chrome.runtime.openOptionsPage(),
-    });
-  } else renderEmpty('Nada tocando', 'Abra o YouTube Music e dê o play em uma música.');
+  if (np && Date.now() - np.updatedAt < STALE_MS) renderTrack(np, connected);
+  else renderEmpty('Nada tocando', 'Abra o YouTube Music e dê o play em uma música.');
 }
 
-$('settings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+$('open-panel').addEventListener('click', openPanel);
 chrome.storage.onChanged.addListener(render);
 setInterval(render, 5000); // detecta quando o nowPlaying fica velho
 render();

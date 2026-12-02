@@ -3,6 +3,11 @@
   const KEY = 'scrobble.session';
 
   const $ = (id) => document.getElementById(id);
+  const ORIGIN = window.location.origin;
+
+  // A extensão avisa, por um script que só roda nesta página, que está instalada.
+  const extension = { present: false, connected: false, waiting: null };
+  let lastMe = null;
   const views = { loading: $('view-loading'), login: $('view-login'), panel: $('view-panel') };
 
   const ERRORS = {
@@ -130,13 +135,84 @@
     const last = me.last_scrobble_at ? ` A última foi em ${formatDate(me.last_scrobble_at)}.` : '';
     $('stats').textContent = `${me.scrobbles} ${plural}.${last}`;
 
-    $('token-explain').textContent = me.has_token
-      ? 'Você já tem um token. Gerar outro invalida o anterior, e a extensão vai precisar do novo.'
-      : 'Você ainda não tem um token. A extensão precisa dele para enviar as suas músicas.';
-    $('make-token').textContent = me.has_token ? 'Gerar novo token' : 'Gerar token';
+    lastMe = me;
+    renderExtension(me);
     renderWeekly(me.weekly);
     show('panel');
   }
+
+  function renderExtension(me) {
+    const connect = $('connect-ext');
+    const manual = $('make-token');
+    if (extension.present) {
+      connect.hidden = false;
+      connect.textContent = extension.connected ? 'Conectar de novo' : 'Conectar extensão';
+      manual.className = 'btn btn-ghost';
+      manual.textContent = 'Gerar token para colar à mão';
+      $('token-explain').textContent = extension.connected
+        ? 'A extensão deste navegador já está conectada. Conectar de novo gera uma conexão nova, e a anterior deixa de valer.'
+        : 'A extensão está instalada neste navegador. Conecte com um clique, sem copiar nada.';
+      return;
+    }
+    connect.hidden = true;
+    manual.className = 'btn btn-solid';
+    manual.textContent = me.has_token ? 'Gerar novo token' : 'Gerar token';
+    $('token-explain').textContent = me.has_token
+      ? 'Não encontrei a extensão neste navegador. Se ela estiver em outro, gere um token e cole nas opções dela. Gerar outro invalida o anterior.'
+      : 'Instale a extensão e volte aqui para conectar com um clique, ou gere um token para colar nas opções dela.';
+  }
+
+  /** Entrega o token à extensão e espera a confirmação dela (até 5s). */
+  function sendToExtension(token) {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => ((extension.waiting = null), resolve(false)), 5000);
+      extension.waiting = (ok) => {
+        clearTimeout(timer);
+        extension.waiting = null;
+        resolve(ok);
+      };
+      window.postMessage({ type: 'scrobble-this:connect', token }, ORIGIN);
+    });
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== window || event.origin !== ORIGIN) return;
+    const msg = event.data;
+    if (msg?.type === 'scrobble-this:extension-present') {
+      extension.present = true;
+      extension.connected = msg.connected === true;
+      if (lastMe) renderExtension(lastMe);
+    } else if (msg?.type === 'scrobble-this:connected' && extension.waiting) {
+      extension.waiting(msg.ok === true);
+    }
+  });
+
+  $('connect-ext').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    const status = $('ext-status');
+    status.hidden = true;
+    try {
+      const { token } = await api('/me/token', { method: 'POST' });
+      if (await sendToExtension(token)) {
+        extension.connected = true;
+        status.textContent = 'Extensão conectada. Pode voltar ao YouTube Music: as próximas músicas já vão para a sua conta.';
+        status.hidden = false;
+        $('token-box').hidden = true;
+      } else {
+        // A extensão não respondeu: o token já foi gerado, então mostra para colar à mão.
+        $('token-value').textContent = token;
+        $('token-box').hidden = false;
+        status.textContent = 'Não consegui falar com a extensão. Copie o token abaixo e cole nas opções dela.';
+        status.hidden = false;
+      }
+      render(await api('/me'));
+    } catch (error) {
+      handleFailure(error);
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   async function loadPanel() {
     try {
@@ -254,6 +330,9 @@
     }
 
     if (fromHash) session.set(fromHash[1]);
+
+    // Pergunta se a extensão está aí (caso o script dela tenha rodado antes desta página).
+    window.postMessage({ type: 'scrobble-this:ping' }, ORIGIN);
 
     // Erros do post semanal acontecem com a pessoa já logada: ela volta ao painel com o aviso.
     if (error?.startsWith('post_') && session.get()) {
