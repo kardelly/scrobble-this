@@ -127,7 +127,7 @@ export function createUserDb({ supabaseUrl, serviceKey, fetchImpl = fetch }) {
 
     /** Estado do post semanal para o painel (nunca devolve a sessão em si). */
     async getWeekly(userId) {
-      const [user] = await rows(call(`users?id=eq.${enc(userId)}&select=weekly_post,weekly_post_error&limit=1`), 'post semanal ler');
+      const [user] = await rows(call(`users?id=eq.${enc(userId)}&select=weekly_post,weekly_post_error,post_lang&limit=1`), 'post semanal ler');
       const sessions = await rows(call(`oauth_sessions?user_id=eq.${enc(userId)}&select=did&limit=1`), 'post semanal sessão');
       const [last] = await rows(call(`weekly_posts?user_id=eq.${enc(userId)}&post_uri=not.is.null&select=created_at&order=created_at.desc&limit=1`), 'post semanal último');
       return {
@@ -135,7 +135,13 @@ export function createUserDb({ supabaseUrl, serviceKey, fetchImpl = fetch }) {
         connected: sessions.length > 0,
         error: user?.weekly_post_error ?? null,
         last_posted_at: last?.created_at ?? null,
+        post_lang: user?.post_lang === 'pt' ? 'pt' : 'en',
       };
+    },
+
+    /** Idioma do post semanal ('en' ou 'pt'). */
+    async setPostLang(userId, lang) {
+      await ok(call(`users?id=eq.${enc(userId)}`, { method: 'PATCH', body: JSON.stringify({ post_lang: lang }) }), 'idioma do post gravar');
     },
 
     /** Reserva a semana antes de postar. Devolve false se já estava reservada. */

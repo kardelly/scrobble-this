@@ -44,12 +44,18 @@ export function aggregateWeek(scrobbles) {
   return { artists, totalTracks: scrobbles.length, totalSeconds };
 }
 
-export function formatListening(totalSeconds) {
+/** Tempo de escuta no idioma do post ('pt' ou 'en'). */
+export function formatListening(totalSeconds, lang = 'pt') {
   const minutes = Math.round(totalSeconds / 60);
+  if (lang === 'en') {
+    if (minutes < 60) return `${minutes} min of listening`;
+    return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m of listening`;
+  }
   if (minutes < 60) return `${minutes} min de escuta`;
   return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, '0')} de escuta`;
 }
 
-export function buildSummary({ totalTracks, totalSeconds }) {
-  return `${totalTracks} ${totalTracks === 1 ? 'música' : 'músicas'} · ${formatListening(totalSeconds)}`;
+export function buildSummary({ totalTracks, totalSeconds }, lang = 'pt') {
+  const noun = lang === 'en' ? (totalTracks === 1 ? 'song' : 'songs') : totalTracks === 1 ? 'música' : 'músicas';
+  return `${totalTracks} ${noun} · ${formatListening(totalSeconds, lang)}`;
 }

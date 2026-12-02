@@ -63,6 +63,7 @@
     <section id="como-funciona" aria-labelledby="t-como">
       <div class="wrap">
         <h2 id="t-como" data-i18n="how_title">How it works</h2>
+        <div class="how-grid">
         <ol class="steps">
           <li>
             <span class="num" aria-hidden="true">1</span>
@@ -86,6 +87,34 @@
             </div>
           </li>
         </ol>
+
+        <!-- a extensão em ação: refeita em HTML para traduzir e ficar nítida -->
+        <figure class="demo">
+          <div class="demo-stage" role="img" data-i18n-attr="aria-label:demo_label" aria-label="The extension popup while a song plays: connected, progress bar a little past halfway, scrobbles in 1:08, 17 songs today.">
+            <div class="demo-chip" aria-hidden="true">
+              <span>YouTube Music</span>
+              <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="oklch(1 0 0 / 0.3)" stroke-width="4"/><circle class="demo-arc" cx="16" cy="16" r="11" fill="none" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round" pathLength="100" transform="rotate(-90 16 16)"/><circle cx="16" cy="16" r="3.5" fill="#fff"/></svg>
+            </div>
+            <div class="demo-pop" aria-hidden="true">
+              <p class="demo-state" data-i18n="demo_connected">Connected</p>
+              <div class="demo-track">
+                <span class="demo-cover"></span>
+                <div>
+                  <p class="demo-title">Long Night (Live)</p>
+                  <p class="demo-artist">Band Alpha</p>
+                  <span class="demo-bar"></span>
+                  <p class="demo-eta" data-i18n="demo_eta">Scrobbles in 1:08</p>
+                </div>
+              </div>
+              <div class="demo-foot">
+                <span data-i18n="demo_today">Today: 17</span>
+                <span class="demo-link" data-i18n="demo_open_panel">Open panel</span>
+              </div>
+            </div>
+          </div>
+          <figcaption data-i18n="demo_caption">The orange ring fills while the song plays. When it counts, it goes to your history.</figcaption>
+        </figure>
+        </div>
       </div>
     </section>
 

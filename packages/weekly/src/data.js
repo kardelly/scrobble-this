@@ -12,13 +12,13 @@ export function createDataSource({ supabaseUrl, serviceKey, fetchImpl = fetch })
   return {
     /** Pessoas com o post semanal ligado. */
     async listWeeklyUsers() {
-      return get('users?weekly_post=eq.true&select=id,did,handle&order=created_at.asc');
+      return get('users?weekly_post=eq.true&select=id,did,handle,post_lang&order=created_at.asc');
     },
 
     /** Aceita o DID (estável, recomendado) ou o handle (pode mudar). */
     async findUser(identifier) {
       const column = String(identifier).startsWith('did:') ? 'did' : 'handle';
-      const rows = await get(`users?${column}=eq.${encodeURIComponent(identifier)}&select=id,handle&limit=1`);
+      const rows = await get(`users?${column}=eq.${encodeURIComponent(identifier)}&select=id,handle,post_lang&limit=1`);
       return rows[0] ?? null;
     },
 

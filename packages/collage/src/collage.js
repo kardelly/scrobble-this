@@ -26,6 +26,13 @@ const FALLBACK_COLORS = ['#7a3fb5', '#d4537e', '#1d9e75', '#d85a30', '#378add', 
 
 const playsLabel = (n) => `${n} ${n === 1 ? 'play' : 'plays'}`;
 
+// Textos da montagem em cada idioma do post ('pt' é o padrão).
+const LABELS = {
+  pt: { title: 'Minha semana em música', alt: (range, list) => `Montagem dos artistas mais ouvidos (${range}): ${list}.` },
+  en: { title: 'My week in music', alt: (range, list) => `Collage of the most-played artists (${range}): ${list}.` },
+};
+const labelsFor = (lang) => LABELS[lang] ?? LABELS.pt;
+
 const esc = (s) =>
   String(s).replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]);
 
@@ -61,9 +68,9 @@ async function loadCover(artist, w, h) {
 }
 
 /** Texto alternativo com o ranking completo, para acessibilidade no Bluesky. */
-export function buildAltText(artists, rangeLabel) {
+export function buildAltText(artists, rangeLabel, lang = 'pt') {
   const list = artists.map((a, i) => `${i + 1}. ${a.name}, ${playsLabel(a.plays)}`).join('; ');
-  return `Montagem dos artistas mais ouvidos (${rangeLabel}): ${list}.`;
+  return labelsFor(lang).alt(rangeLabel, list);
 }
 
 /**
@@ -74,7 +81,8 @@ export function buildAltText(artists, rangeLabel) {
  * @param {string} [opts.footerRight] ex.: "nomedoapp.com/usuario"
  * @returns {Promise<{image: Buffer, mimeType: 'image/jpeg', alt: string}>}
  */
-export async function renderCollage({ artists, rangeLabel, summary, footerRight = '' }) {
+export async function renderCollage({ artists, rangeLabel, summary, footerRight = '', lang = 'pt' }) {
+  const labels = labelsFor(lang);
   const list = artists.slice(0, SLOTS.length);
   if (list.length === 0) throw new Error('renderCollage precisa de ao menos 1 artista');
 
@@ -124,7 +132,7 @@ export async function renderCollage({ artists, rangeLabel, summary, footerRight 
       </linearGradient>
     </defs>
     <rect width="${SIZE}" height="${height}" fill="#16141f"/>
-    <text x="${MARGIN}" y="58" font-size="36" font-weight="700" font-family="sans-serif" fill="#ffffff">Minha semana em música</text>
+    <text x="${MARGIN}" y="58" font-size="36" font-weight="700" font-family="sans-serif" fill="#ffffff">${esc(labels.title)}</text>
     <text x="${SIZE - MARGIN}" y="58" text-anchor="end" font-size="26" font-family="sans-serif" fill="#b8b4c8">${esc(rangeLabel)}</text>
     ${svgTiles}
     <text x="${MARGIN}" y="${footerY}" font-size="26" font-family="sans-serif" fill="#b8b4c8">${esc(summary)}</text>
@@ -139,5 +147,5 @@ export async function renderCollage({ artists, rangeLabel, summary, footerRight 
   }
   if (image.length > MAX_BYTES) throw new Error(`imagem de ${image.length} bytes excede o limite`);
 
-  return { image, mimeType: 'image/jpeg', width: SIZE, height, alt: buildAltText(list, rangeLabel) };
+  return { image, mimeType: 'image/jpeg', width: SIZE, height, alt: buildAltText(list, rangeLabel, lang) };
 }

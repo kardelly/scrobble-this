@@ -9,6 +9,7 @@
   // A extensão avisa, por um script que só roda nesta página, que está instalada.
   const extension = { present: false, connected: false, waiting: null };
   let lastMe = null;
+  let postLangTouched = false; // a pessoa mexeu no idioma antes de ligar o post
   const views = { loading: $('view-loading'), login: $('view-login'), panel: $('view-panel') };
 
   // Os códigos de erro e de sucesso vêm do servidor (?erro=..., ?ok=...); o texto vem do dicionário.
@@ -17,6 +18,7 @@
 
   function show(name) {
     for (const [key, el] of Object.entries(views)) el.hidden = key !== name;
+    $('panel-hero').hidden = name !== 'panel';
   }
 
   function notify(text) {
@@ -59,9 +61,26 @@
     show('login');
   }
 
+  // "fulano" vira "fulano.bsky.social"; quem tem domínio próprio digita com ponto e fica como está
+  const DEFAULT_SUFFIX = '.bsky.social';
+  const fullHandle = (raw) => {
+    const value = raw.trim().replace(/^@/, '');
+    return value && !value.includes('.') ? value + DEFAULT_SUFFIX : value;
+  };
+  function syncHandleGhost() {
+    const input = $('handle');
+    const value = input.value.replace(/^\s+/, '');
+    $('handle-typed').textContent = value || input.placeholder;
+    $('handle-suffix').hidden = value.includes('.');
+    $('handle-typed').parentElement.scrollLeft = input.scrollLeft;
+  }
+  $('handle').addEventListener('input', syncHandleGhost);
+  $('handle').addEventListener('scroll', syncHandleGhost);
+  syncHandleGhost();
+
   $('login-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    const handle = $('handle').value.trim().replace(/^@/, '');
+    const handle = fullHandle($('handle').value);
     const error = $('handle-error');
     if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(handle)) {
       error.textContent = errorText('handle_invalido');
@@ -82,36 +101,40 @@
     $('weekly').hidden = !weekly?.available;
     if (!weekly?.available) return;
 
-    const needsReconnect = weekly.enabled && (!weekly.connected || weekly.error === 'reauth');
+    // Ligado: mostra o idioma guardado. Desligado: sugere o idioma em que a pessoa vê o painel.
+    if (weekly.enabled) $('post-lang').value = weekly.post_lang === 'pt' ? 'pt' : 'en';
+    else if (!postLangTouched) $('post-lang').value = window.I18N.lang;
+
+    const on = Boolean(weekly.enabled);
+    $('weekly-toggle').setAttribute('aria-checked', String(on));
+    $('weekly-state').textContent = t(on ? 'weekly_state_on' : 'weekly_state_off');
+
+    const needsReconnect = on && (!weekly.connected || weekly.error === 'reauth');
+    const last = on && weekly.last_posted_at ? t('weekly_last', { date: formatDate(weekly.last_posted_at) }) : '';
+    const explain = !on ? t('weekly_status_off') : needsReconnect ? '' : `${t('weekly_status_on')}${last}`;
+    $('weekly-explain').textContent = explain;
+    $('weekly-explain').hidden = !explain;
+
     const warn = $('weekly-warn');
     warn.hidden = true;
-
-    if (!weekly.enabled) {
-      $('weekly-explain').textContent = t('weekly_off_text');
-      $('weekly-on').textContent = t('weekly_turn_on');
-      $('weekly-on').hidden = false;
-      $('weekly-off').hidden = true;
-      return;
-    }
-
-    const last = weekly.last_posted_at ? t('weekly_last', { date: formatDate(weekly.last_posted_at) }) : '';
-    $('weekly-explain').textContent = needsReconnect ? t('weekly_needs_auth') : `${t('weekly_on_text')}${last}`;
-
     if (needsReconnect) {
       warn.textContent = t('weekly_warn_reauth');
       warn.hidden = false;
-    } else if (weekly.error === 'falha_post') {
+    } else if (on && weekly.error === 'falha_post') {
       warn.textContent = t('weekly_warn_failed');
       warn.hidden = false;
     }
-
-    $('weekly-on').textContent = t('weekly_reconnect');
-    $('weekly-on').hidden = !needsReconnect;
-    $('weekly-off').hidden = false;
+    $('weekly-reconnect').hidden = !needsReconnect;
   }
 
   function render(me) {
-    $('who').textContent = me.handle ? `@${me.handle}` : me.did;
+    // Handles longos quebram de linha depois dos pontos, nunca no meio de uma palavra.
+    const who = $('who');
+    who.replaceChildren();
+    (me.handle ? `@${me.handle}` : me.did).split(/(?<=\.)/).forEach((part, i) => {
+      if (i) who.append(document.createElement('wbr'));
+      who.append(part);
+    });
 
     const count = t(me.scrobbles === 1 ? 'stats_one' : 'stats_many', { n: me.scrobbles.toLocaleString(locale) });
     const last = me.last_scrobble_at ? t('stats_last', { date: formatDate(me.last_scrobble_at) }) : '';
@@ -126,14 +149,21 @@
   function renderExtension(me) {
     const connect = $('connect-ext');
     const manual = $('make-token');
+    const state = $('ext-state');
     if (extension.present) {
+      state.className = `state ${extension.connected ? 'ok' : 'warn'}`;
+      state.textContent = t(extension.connected ? 'ext_state_connected' : 'ext_state_ready');
       connect.hidden = false;
       connect.textContent = t(extension.connected ? 'reconnect_ext' : 'connect_ext');
-      manual.className = 'btn btn-ghost';
+      // Já conectada: reconectar vira ação secundária, não o botão laranja principal.
+      connect.className = extension.connected ? 'btn btn-ghost' : 'btn btn-solid';
+      manual.className = 'text-link';
       manual.textContent = t('make_token_manual');
       $('token-explain').textContent = t(extension.connected ? 'ext_present_connected' : 'ext_present');
       return;
     }
+    state.className = 'state';
+    state.textContent = t('ext_state_absent');
     connect.hidden = true;
     manual.className = 'btn btn-solid';
     manual.textContent = t(me.has_token ? 'make_new_token' : 'make_token');
@@ -234,11 +264,10 @@
   });
 
   // ---------- post semanal ----------
-  $('weekly-on').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
+  async function turnWeeklyOn(button) {
     button.disabled = true;
     try {
-      const { url } = await api('/me/weekly/connect', { method: 'POST' });
+      const { url } = await api('/me/weekly/connect', { method: 'POST', body: { lang: $('post-lang').value } });
       // A função devolve o endereço de autorização do Bluesky; só seguimos se for HTTPS.
       if (new URL(url).protocol !== 'https:') throw new Error('endereço inesperado');
       window.location.href = url;
@@ -246,10 +275,9 @@
       button.disabled = false;
       handleFailure(error);
     }
-  });
+  }
 
-  $('weekly-off').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
+  async function turnWeeklyOff(button) {
     button.disabled = true;
     try {
       await api('/me/weekly/disconnect', { method: 'POST' });
@@ -259,6 +287,31 @@
       handleFailure(error);
     } finally {
       button.disabled = false;
+    }
+  }
+
+  // Interruptor: ligar leva ao Bluesky para dar a permissão; desligar revoga na hora.
+  $('weekly-toggle').addEventListener('click', (event) => {
+    const toggle = event.currentTarget;
+    if (toggle.getAttribute('aria-checked') === 'true') turnWeeklyOff(toggle);
+    else turnWeeklyOn(toggle);
+  });
+  $('weekly-reconnect').addEventListener('click', (event) => turnWeeklyOn(event.currentTarget));
+
+  $('post-lang').addEventListener('change', async (event) => {
+    const select = event.currentTarget;
+    postLangTouched = true;
+    // Com o post desligado, a escolha só vale quando ele for ligado (vai junto no pedido).
+    if (!lastMe?.weekly?.enabled) return;
+    select.disabled = true;
+    try {
+      await api('/me/weekly/lang', { method: 'POST', body: { lang: select.value } });
+      notify(t('post_lang_saved', { lang: select.selectedOptions[0].textContent }));
+      lastMe.weekly.post_lang = select.value;
+    } catch (error) {
+      handleFailure(error);
+    } finally {
+      select.disabled = false;
     }
   });
 

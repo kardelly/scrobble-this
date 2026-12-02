@@ -16,6 +16,7 @@ export async function buildWeeklyPost({
   profileUrl,
   minTracks = MIN_TRACKS,
   render = renderCollage,
+  lang = 'pt', // idioma do post: 'pt' ou 'en'
 }) {
   const week = aggregateWeek(scrobbles);
 
@@ -23,14 +24,15 @@ export async function buildWeeklyPost({
     return { status: 'skipped', reason: `só ${week.totalTracks} ${week.totalTracks === 1 ? 'música' : 'músicas'} na semana (mínimo ${minTracks})` };
   }
 
-  const summary = buildSummary(week);
+  const summary = buildSummary(week, lang);
   const collage = await render({
+    lang,
     artists: week.artists,
-    rangeLabel: formatRange(until, timeZone),
+    rangeLabel: formatRange(until, timeZone, lang),
     summary,
     footerRight: profileUrl ? profileUrl.replace(/^https?:\/\//, '') : '',
   });
-  const text = buildPostText({ summary, artists: week.artists, profileUrl });
+  const text = buildPostText({ summary, artists: week.artists, profileUrl, lang });
 
   return {
     status: 'ready',
@@ -66,7 +68,7 @@ export async function runWeekly({
 
   const { since, until } = weekWindow(now);
   const scrobbles = await source.scrobbles(user.id, since, until);
-  const built = await buildWeeklyPost({ scrobbles, until, timeZone, profileUrl, minTracks, render });
+  const built = await buildWeeklyPost({ scrobbles, until, timeZone, profileUrl, minTracks, render, lang: user.post_lang ?? 'pt' });
   if (built.status === 'skipped') return built;
 
   const { text, image, alt, totals, mimeType, width, height } = built;

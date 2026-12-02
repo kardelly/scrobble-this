@@ -35,7 +35,7 @@ export async function runAll({
   for (const user of users) {
     try {
       const scrobbles = await source.scrobbles(user.id, since, until);
-      const built = await buildWeeklyPost({ scrobbles, until, timeZone, profileUrl, minTracks, render });
+      const built = await buildWeeklyPost({ scrobbles, until, timeZone, profileUrl, minTracks, render, lang: user.post_lang ?? 'pt' });
       if (built.status === 'skipped') {
         summary.skipped++;
         continue;

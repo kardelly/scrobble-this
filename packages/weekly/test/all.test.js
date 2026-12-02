@@ -167,3 +167,26 @@ test('lista as pessoas com o post ligado pela API REST', async () => {
   assert.equal((await src.listWeeklyUsers()).length, 3);
   assert.match(urls[0], /users\?weekly_post=eq\.true&select=id,did,handle/);
 });
+
+
+test('o job usa o idioma de cada pessoa (sem idioma, português)', async () => {
+  const sent = [];
+  const users = [{ id: 'a', did: 'did:plc:aaa', post_lang: 'en' }, { id: 'b', did: 'did:plc:bbb', post_lang: 'pt' }, { id: 'c', did: 'did:plc:ccc' }];
+  await runAll({
+    source: { listWeeklyUsers: async () => users, scrobbles: async () => week7 },
+    send: async (p) => (sent.push(p), { status: 'posted' }),
+    render, now: NOW, log: () => {}, publish: true,
+  });
+  assert.match(sent[0].text, /^My week on YouTube Music/);
+  assert.match(sent[1].text, /^Minha semana no YouTube Music/);
+  assert.match(sent[2].text, /^Minha semana no YouTube Music/);
+});
+
+test('a fonte de dados pede o idioma do post junto', async () => {
+  const urls = [];
+  const fetchImpl = async (url) => (urls.push(url), new Response('[]', { status: 200 }));
+  const src = createDataSource({ supabaseUrl: 'https://p.supabase.co', serviceKey: 'k', fetchImpl });
+  await src.listWeeklyUsers();
+  await src.findUser('did:plc:x');
+  assert.ok(urls.every((u) => u.includes('post_lang')));
+});

@@ -64,7 +64,16 @@ export function createPanel({
     });
   }
 
-  const ROUTES = new Set(['/me', '/me/token', '/logout', '/me/weekly/connect', '/me/weekly/disconnect']);
+  const ROUTES = new Set(['/me', '/me/token', '/logout', '/me/weekly/connect', '/me/weekly/disconnect', '/me/weekly/lang']);
+  const POST_LANGS = new Set(['en', 'pt']);
+
+  async function readJson(request) {
+    try {
+      return await request.json();
+    } catch {
+      return null; // corpo ausente ou inválido
+    }
+  }
 
   /** Devolve null quando a rota não é do painel. */
   async function handle(request, route) {
@@ -120,8 +129,21 @@ export function createPanel({
         return reply(request, null, 204);
       }
 
+      if (route === '/me/weekly/lang' && request.method === 'POST') {
+        const body = await readJson(request);
+        if (!POST_LANGS.has(body?.lang)) return reply(request, { ok: false, error: 'idioma_invalido' }, 400);
+        await db.setPostLang(user.id, body.lang);
+        return reply(request, { ok: true, post_lang: body.lang });
+      }
+
       if (route === '/me/weekly/connect' && request.method === 'POST') {
         if (!startConnect) return reply(request, { ok: false, error: 'post_indisponivel' }, 503);
+        // O idioma escolhido no painel vale a partir do primeiro post (opcional).
+        const body = await readJson(request);
+        if (body?.lang !== undefined) {
+          if (!POST_LANGS.has(body.lang)) return reply(request, { ok: false, error: 'idioma_invalido' }, 400);
+          await db.setPostLang(user.id, body.lang);
+        }
         try {
           const url = await startConnect({ did: user.did, userId: user.id });
           return reply(request, { ok: true, url: String(url) });

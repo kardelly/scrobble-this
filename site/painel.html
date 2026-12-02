@@ -16,7 +16,7 @@
 <body>
   <a class="skip" href="#conteudo" data-i18n="skip">Skip to content</a>
 
-  <header class="doc-head">
+  <header class="hero">
     <div class="wrap">
       <div class="bar">
         <a class="mark" href="./" data-i18n-attr="aria-label:mark_label" aria-label="scrobble this, home">
@@ -29,6 +29,12 @@
           <a href="#" class="lang-switch" data-lang-switch lang="pt-BR" aria-label="Mudar para português">PT</a>
         </nav>
       </div>
+
+      <!-- saudação: aparece quando o painel carrega -->
+      <div id="panel-hero" class="panel-hero" hidden>
+        <h1 id="t-panel"><span data-i18n="hello">Hi,</span> <span id="who"></span></h1>
+        <p id="stats"></p>
+      </div>
     </div>
   </header>
 
@@ -39,12 +45,16 @@
       <p class="muted" data-i18n="loading">Loading…</p>
     </section>
 
-    <section id="view-login" hidden aria-labelledby="t-login">
+    <section id="view-login" class="panel-login" hidden aria-labelledby="t-login">
       <h1 id="t-login" data-i18n="login_title">Sign in</h1>
       <p class="muted" data-i18n="login_lead">Use your Bluesky account to see your history and connect the extension.</p>
       <form id="login-form" novalidate>
         <label for="handle" data-i18n="handle_label">Your Bluesky handle</label>
-        <input id="handle" name="handle" type="text" inputmode="url" autocomplete="username" autocapitalize="none" spellcheck="false" data-i18n-attr="placeholder:handle_placeholder" placeholder="you.bsky.social" required>
+        <div class="handle-field">
+          <input id="handle" name="handle" type="text" inputmode="url" autocomplete="username" autocapitalize="none" spellcheck="false" data-i18n-attr="placeholder:handle_placeholder" placeholder="you" aria-describedby="handle-hint" required>
+          <span class="handle-ghost" aria-hidden="true"><span class="typed" id="handle-typed">you</span><span class="suffix" id="handle-suffix">.bsky.social</span></span>
+          <p id="handle-hint" class="hint" data-i18n="handle_hint">Just your name is enough. Using your own domain? Type it in full.</p>
+        </div>
         <p id="handle-error" class="field-error" hidden></p>
         <button class="btn btn-solid" type="submit" data-i18n="login_button">Sign in with Bluesky</button>
       </form>
@@ -52,50 +62,79 @@
     </section>
 
     <section id="view-panel" hidden aria-labelledby="t-panel">
-      <h1 id="t-panel"><span data-i18n="hello">Hi,</span> <span id="who"></span></h1>
-      <p id="stats" class="muted"></p>
+      <ol class="settings">
+        <!-- extensão -->
+        <li class="setting" aria-labelledby="t-ext">
+          <div>
+            <h2 id="t-ext" data-i18n="ext_title">Extension</h2>
+            <p class="desc" data-i18n="ext_desc">Scrobbles what you play on YouTube Music. Connect it once in each browser.</p>
+          </div>
+          <div class="controls">
+            <span id="ext-state" class="state"></span>
+            <p id="token-explain" class="hint"></p>
+            <div class="actions-row">
+              <button id="connect-ext" class="btn btn-solid" type="button" hidden data-i18n="connect_ext">Connect extension</button>
+              <button id="make-token" class="btn btn-solid" type="button" data-i18n="make_token">Generate token</button>
+            </div>
+            <p id="ext-status" class="notice" role="status" hidden></p>
 
-      <h2 data-i18n="ext_title">Extension</h2>
-      <p id="token-explain" class="muted"></p>
-      <div class="actions-row">
-        <button id="connect-ext" class="btn btn-solid" type="button" hidden data-i18n="connect_ext">Connect extension</button>
-        <button id="make-token" class="btn btn-solid" type="button" data-i18n="make_token">Generate token</button>
-      </div>
-      <p id="ext-status" class="notice" role="status" hidden></p>
+            <div id="token-box" class="token-box" hidden>
+              <p class="token-warn"><strong data-i18n="token_warn_strong">Copy it now.</strong><span data-i18n="token_warn"> This token won’t be shown again.</span></p>
+              <div class="token-row">
+                <code id="token-value" tabindex="0" data-i18n-attr="aria-label:token_label" aria-label="Your token"></code>
+                <button id="copy-token" class="btn btn-ghost" type="button" data-i18n="copy">Copy</button>
+              </div>
+              <p class="note" data-i18n-html="token_note">Paste it into the extension’s settings, together with the API URL: <code>https://hakkzimswrcgyieptykr.supabase.co/functions/v1/api</code></p>
+            </div>
+          </div>
+        </li>
 
-      <div id="token-box" class="token-box" hidden>
-        <p class="token-warn"><strong data-i18n="token_warn_strong">Copy it now.</strong><span data-i18n="token_warn"> This token won’t be shown again.</span></p>
-        <div class="token-row">
-          <code id="token-value" tabindex="0" data-i18n-attr="aria-label:token_label" aria-label="Your token"></code>
-          <button id="copy-token" class="btn btn-ghost" type="button" data-i18n="copy">Copy</button>
-        </div>
-        <p class="note" data-i18n-html="token_note">Paste it into the extension’s settings, together with the API URL: <code>https://hakkzimswrcgyieptykr.supabase.co/functions/v1/api</code></p>
-      </div>
+        <!-- post semanal -->
+        <li class="setting" id="weekly" hidden aria-labelledby="t-weekly">
+          <div>
+            <h2 id="t-weekly" data-i18n="weekly_title">Weekly post on Bluesky</h2>
+            <p class="desc" data-i18n="weekly_desc">Every Sunday at 8 PM Brasília time, an image with your most-played artists goes to your Bluesky. It only asks Bluesky for two permissions: create posts and upload images.</p>
+          </div>
+          <div class="controls">
+            <div class="switch-row">
+              <button id="weekly-toggle" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="t-weekly weekly-state"></button>
+              <span id="weekly-state" data-i18n="weekly_state_off">Off</span>
+            </div>
+            <p id="weekly-explain" class="hint"></p>
+            <p id="weekly-warn" class="field-error" role="alert" hidden></p>
+            <button id="weekly-reconnect" class="btn btn-solid" type="button" hidden data-i18n="weekly_reconnect">Reconnect</button>
+            <div class="lang-row">
+              <label for="post-lang" data-i18n="post_lang_label">Post language</label>
+              <select id="post-lang">
+                <option value="en" lang="en">English</option>
+                <option value="pt" lang="pt-BR">Português</option>
+              </select>
+            </div>
+          </div>
+        </li>
 
-      <div id="weekly" hidden>
-        <h2 data-i18n="weekly_title">Weekly post on Bluesky</h2>
-        <p id="weekly-explain" class="muted"></p>
-        <p id="weekly-warn" class="field-error" role="alert" hidden></p>
-        <div class="actions-row">
-          <button id="weekly-on" class="btn btn-solid" type="button" data-i18n="weekly_turn_on">Turn on weekly post</button>
-          <button id="weekly-off" class="btn btn-ghost" type="button" hidden data-i18n="weekly_turn_off">Turn off</button>
-        </div>
-      </div>
-
-      <h2 data-i18n="account_title">Account</h2>
-      <div class="actions-row">
-        <button id="logout" class="btn btn-ghost" type="button" data-i18n="logout">Sign out</button>
-        <button id="ask-delete" class="btn btn-danger" type="button" data-i18n="ask_delete">Delete my data</button>
-      </div>
-
-      <div id="confirm-delete" class="confirm" hidden role="group" aria-labelledby="t-confirm">
-        <h3 id="t-confirm" data-i18n="confirm_title">Delete everything?</h3>
-        <p data-i18n="confirm_body">This deletes your listening history and your account here, and can’t be undone. Posts already on your Bluesky stay there.</p>
-        <div class="actions-row">
-          <button id="cancel-delete" class="btn btn-ghost" type="button" data-i18n="cancel">Cancel</button>
-          <button id="do-delete" class="btn btn-danger" type="button" data-i18n="delete_all">Delete everything</button>
-        </div>
-      </div>
+        <!-- conta -->
+        <li class="setting" aria-labelledby="t-account">
+          <div>
+            <h2 id="t-account" data-i18n="account_title">Account</h2>
+            <p class="desc" data-i18n="account_desc">Signing out keeps your history. Deleting removes everything here and revokes the permission on Bluesky.</p>
+          </div>
+          <div class="controls">
+            <div class="actions-row">
+              <button id="logout" class="btn btn-ghost" type="button" data-i18n="logout">Sign out</button>
+              <button id="ask-delete" class="text-link danger" type="button" data-i18n="ask_delete">Delete my data</button>
+            </div>
+            <div id="confirm-delete" class="confirm" hidden role="group" aria-labelledby="t-confirm">
+              <h3 id="t-confirm" data-i18n="confirm_title">Delete everything?</h3>
+              <p data-i18n="confirm_body">This deletes your listening history and your account here, and can’t be undone. Posts already on your Bluesky stay there.</p>
+              <div class="actions-row">
+                <button id="cancel-delete" class="btn btn-ghost" type="button" data-i18n="cancel">Cancel</button>
+                <button id="do-delete" class="btn btn-danger" type="button" data-i18n="delete_all">Delete everything</button>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ol>
     </section>
   </main>
 

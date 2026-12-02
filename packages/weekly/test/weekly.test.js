@@ -215,3 +215,44 @@ test('publish sem função post é erro de programação, não post silencioso',
     /exige a função post/,
   );
 });
+
+
+// ---------- post em inglês ----------
+import { buildWeeklyPost } from '../src/weekly.js';
+import { buildAltText } from '@scrobbler/collage';
+
+test('resumo, período e tempo de escuta em inglês', () => {
+  assert.equal(buildSummary({ totalTracks: 142, totalSeconds: 9 * 3600 + 12 * 60 }, 'en'), '142 songs · 9h 12m of listening');
+  assert.equal(buildSummary({ totalTracks: 1, totalSeconds: 300 }, 'en'), '1 song · 5 min of listening');
+  assert.equal(formatRange(new Date('2026-11-30T15:00:00Z'), 'America/Sao_Paulo', 'en'), 'Nov 24 to 30');
+  assert.equal(formatRange(new Date('2026-12-04T15:00:00Z'), 'America/Sao_Paulo', 'en'), 'Nov 28 to Dec 4');
+});
+
+test('texto do post em inglês e o padrão continua português', () => {
+  const artists = [{ name: 'A', plays: 3 }];
+  assert.match(buildPostText({ summary: 'S', artists, lang: 'en' }), /^My week on YouTube Music 🎧/);
+  assert.match(buildPostText({ summary: 'S', artists }), /^Minha semana no YouTube Music 🎧/);
+  assert.match(buildPostText({ summary: 'S', artists, lang: 'xx' }), /^Minha semana/, 'idioma desconhecido cai no padrão');
+});
+
+test('texto alternativo da montagem em inglês', () => {
+  assert.equal(buildAltText([{ name: 'A', plays: 2 }, { name: 'B', plays: 1 }], 'Nov 24 to 30', 'en'), 'Collage of the most-played artists (Nov 24 to 30): 1. A, 2 plays; 2. B, 1 play.');
+});
+
+test('buildWeeklyPost passa o idioma para a montagem e para o texto', async () => {
+  let renderArgs;
+  const render = async (args) => ((renderArgs = args), { image: Buffer.from('x'), mimeType: 'image/jpeg', width: 1, height: 1, alt: 'a' });
+  const built = await buildWeeklyPost({ scrobbles: week, until: new Date('2026-11-30T15:00:00Z'), render, lang: 'en' });
+  assert.equal(renderArgs.lang, 'en');
+  assert.equal(renderArgs.rangeLabel, 'Nov 24 to 30');
+  assert.match(renderArgs.summary, /songs/);
+  assert.match(built.text, /^My week on YouTube Music/);
+});
+
+test('runWeekly usa o idioma guardado do usuário', async () => {
+  let renderArgs;
+  const render = async (args) => ((renderArgs = args), { image: Buffer.from('x'), mimeType: 'image/jpeg', width: 1, height: 1, alt: 'a' });
+  const r = await runWeekly({ source: sourceWith(week, { id: 'u1', post_lang: 'en' }), handle: 'eu', render });
+  assert.equal(renderArgs.lang, 'en');
+  assert.match(r.text, /^My week/);
+});

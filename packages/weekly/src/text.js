@@ -10,11 +10,13 @@ const clip = (name) => (name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).
  * Texto curto do post. Se passar de 300 caracteres, tira artistas do topo-3
  * (do fim para o começo) até caber; o resumo e o link nunca saem.
  */
-export function buildPostText({ summary, artists, profileUrl }) {
+const TITLES = { pt: 'Minha semana no YouTube Music 🎧', en: 'My week on YouTube Music 🎧' };
+
+export function buildPostText({ summary, artists, profileUrl, lang = 'pt' }) {
   const top = artists.slice(0, 3).map((a, i) => `${i + 1}. ${clip(a.name)} (${a.plays})`);
 
   for (let n = top.length; n >= 0; n--) {
-    const lines = ['Minha semana no YouTube Music 🎧', ...top.slice(0, n), summary];
+    const lines = [TITLES[lang] ?? TITLES.pt, ...top.slice(0, n), summary];
     if (profileUrl) lines.push(profileUrl);
     const text = lines.join('\n');
     if (countGraphemes(text) <= MAX_GRAPHEMES) return text;

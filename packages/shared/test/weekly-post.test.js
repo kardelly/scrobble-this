@@ -537,7 +537,7 @@ test('dados: getWeekly junta flag, sessão e último post, sem expor a sessão',
     return new Response('[{"created_at":"2026-12-06T23:00:00Z"}]', { status: 200 });
   });
   const w = await dbWith(r).getWeekly('u1');
-  assert.deepEqual(w, { enabled: true, connected: true, error: 'reauth', last_posted_at: '2026-12-06T23:00:00Z' });
+  assert.deepEqual(w, { enabled: true, connected: true, error: 'reauth', last_posted_at: '2026-12-06T23:00:00Z', post_lang: 'en' });
   assert.ok(r.calls.every((c) => !c.url.includes('value')), 'nunca seleciona o conteúdo cifrado');
 });
 
@@ -587,4 +587,62 @@ test('o workflow do post semanal agenda domingo e só publica por input ou pelo 
 
 test('o workflow antigo (senha de app) foi removido', () => {
   assert.equal(existsSync(new URL('../../../.github/workflows/weekly-post.yml', import.meta.url)), false);
+});
+
+
+// ---------- idioma do post ----------
+function langPanelEnv() {
+  const state = { lang: [], sessions: new Map(), connectCalls: [] };
+  const db = {
+    upsertUser: async () => ({ id: 'u1' }), purgeSessions: async () => {},
+    createSession: async ({ tokenHash, expiresAt }) => void state.sessions.set(tokenHash, { user_id: 'u1', expires_at: expiresAt }),
+    findSession: async (h) => state.sessions.get(h) ?? null,
+    getUser: async () => ({ id: 'u1', did: DID, handle: 'f', created_at: 'c', has_token: false }),
+    setPostLang: async (id, lang) => void state.lang.push(lang),
+  };
+  const panel = createPanel({ db, siteUrl: SITE, startConnect: async (who) => (state.connectCalls.push({ ...who, langAtThatMoment: state.lang.at(-1) }), new URL('https://bsky.social/oauth/authorize')) });
+  return { panel, state };
+}
+
+test('idioma do post: grava en ou pt e recusa o resto', async () => {
+  const env = langPanelEnv();
+  const token = await panelLogin(env);
+  const ok = await panelCall(env, 'POST', '/me/weekly/lang', token, { lang: 'pt' });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { ok: true, post_lang: 'pt' });
+  for (const bad of [{ lang: 'es' }, { lang: '' }, {}, { lang: ['pt'] }]) {
+    assert.equal((await panelCall(env, 'POST', '/me/weekly/lang', token, bad)).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await panelCall(env, 'POST', '/me/weekly/lang', token)).status, 400, 'sem corpo');
+  assert.deepEqual(env.state.lang, ['pt']);
+});
+
+test('idioma do post: ligar o post grava o idioma ANTES de pedir a permissão', async () => {
+  const env = langPanelEnv();
+  const token = await panelLogin(env);
+  const res = await panelCall(env, 'POST', '/me/weekly/connect', token, { lang: 'en' });
+  assert.equal(res.status, 200);
+  assert.equal(env.state.connectCalls[0].langAtThatMoment, 'en');
+});
+
+test('idioma do post: ligar sem idioma não mexe no que já estava; idioma inválido é recusado', async () => {
+  const env = langPanelEnv();
+  const token = await panelLogin(env);
+  assert.equal((await panelCall(env, 'POST', '/me/weekly/connect', token)).status, 200);
+  assert.deepEqual(env.state.lang, []);
+  assert.equal((await panelCall(env, 'POST', '/me/weekly/connect', token, { lang: 'fr' })).status, 400);
+  assert.equal(env.state.connectCalls.length, 1, 'com idioma inválido nem pede a permissão');
+});
+
+test('idioma do post: rota exige sessão', async () => {
+  const env = langPanelEnv();
+  assert.equal((await panelCall(env, 'POST', '/me/weekly/lang', 'ps_invalido', { lang: 'pt' })).status, 401);
+});
+
+test('dados: setPostLang usa PATCH no usuário', async () => {
+  const r = rec(() => new Response(null, { status: 204 }));
+  await dbWith(r).setPostLang('u1', 'pt');
+  assert.match(r.calls[0].url, /users\?id=eq\.u1/);
+  assert.equal(r.calls[0].init.method, 'PATCH');
+  assert.deepEqual(JSON.parse(r.calls[0].init.body), { post_lang: 'pt' });
 });
