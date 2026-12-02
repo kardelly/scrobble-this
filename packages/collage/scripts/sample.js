@@ -35,7 +35,7 @@ for (const count of [9, 5]) {
     artists,
     rangeLabel: '24 a 30 nov',
     summary: '142 músicas · 9h12 de escuta',
-    footerRight: 'nomedoapp.com/usuario',
+    footerRight: 'scrobble-this',
   });
   const file = new URL(`../../../out/collage-${count}.jpg`, import.meta.url);
   await writeFile(file, image);

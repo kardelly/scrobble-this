@@ -23,6 +23,17 @@ function requireEnv(...names) {
 }
 
 async function main() {
+  // Só testa o login no Bluesky: não lê o banco e não publica nada.
+  if (process.argv.includes('--check-login')) {
+    requireEnv('BSKY_HANDLE', 'BSKY_APP_PASSWORD');
+    const agent = await login({
+      identifier: process.env.BSKY_HANDLE,
+      password: process.env.BSKY_APP_PASSWORD,
+    });
+    console.log(`Login OK como ${agent.session?.handle}. Nada foi publicado.`);
+    return;
+  }
+
   const publish = process.argv.includes('--publish');
   const quiet = process.argv.includes('--quiet'); // CI público: não imprime o conteúdo do post
 

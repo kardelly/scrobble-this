@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidade · scrobble-this</title>
+  <meta name="description" content="Quais dados o scrobble-this guarda, para que usa, por quanto tempo e como pedir a exclusão.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#7a3fb5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2a1745" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%237a3fb5'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="doc-head">
+    <div class="wrap">
+      <div class="bar">
+        <a class="mark" href="./" aria-label="scrobble-this, página inicial">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>
+          scrobble-this
+        </a>
+        <nav aria-label="Principal">
+          <a href="./">Início</a>
+          <a href="https://github.com/kardelly/scrobble-this">GitHub</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="wrap doc">
+    <h1>Política de privacidade</h1>
+    <p class="meta">Atualizada em 2 de dezembro de 2026</p>
+
+    <p class="aviso"><strong>Versão preliminar.</strong> O scrobble-this é um projeto pessoal em desenvolvimento e este texto descreve como ele funciona hoje. Ele ainda não passou por revisão jurídica e vai mudar antes de o serviço ser aberto a mais pessoas.</p>
+
+    <h2>Quem cuida dos dados</h2>
+    <p>O projeto é mantido por <a href="https://github.com/kardelly">kardelly</a>, no GitHub. O contato para qualquer assunto de privacidade é uma mensagem no Bluesky para <a href="https://bsky.app/profile/kardelly.bsky.social">@kardelly.bsky.social</a>.</p>
+
+    <h2>Quais dados são guardados</h2>
+    <ul>
+      <li>Das músicas que você ouve no YouTube Music: artista, faixa, álbum, endereço da capa, duração e o horário em que ouviu.</li>
+      <li>Da sua conta: o seu identificador do Bluesky e as suas preferências do post semanal.</li>
+      <li>Do seu token de acesso: apenas um resumo criptográfico (hash). O token em si fica só no seu navegador.</li>
+    </ul>
+
+    <h2>O que não é guardado</h2>
+    <ul>
+      <li>A senha da sua conta do Bluesky. Quando o login pelo site estiver pronto, ele usará a autorização oficial do Bluesky, que você pode revogar quando quiser.</li>
+      <li>O que você ouve ou acessa fora do YouTube Music.</li>
+      <li>Histórico de navegação.</li>
+    </ul>
+
+    <h2>Para que os dados são usados</h2>
+    <ul>
+      <li>Mostrar o seu histórico de escuta.</li>
+      <li>Montar o resumo semanal e, só se você ativar, publicá-lo no seu Bluesky.</li>
+    </ul>
+    <p>Os dados não são vendidos e não são usados para publicidade.</p>
+
+    <h2>Onde os dados ficam</h2>
+    <p>O banco de dados fica no Supabase e a rotina semanal roda no GitHub Actions. São serviços de terceiros, com servidores fora do Brasil. Quando você ativa o post semanal, o texto e a imagem são enviados ao Bluesky e passam a ser públicos na sua conta.</p>
+
+    <h2>Por quanto tempo</h2>
+    <p>Os dados ficam até você pedir a exclusão. Não há prazo automático de expiração.</p>
+
+    <h2>Seus direitos</h2>
+    <p>Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir acesso aos seus dados, correção, portabilidade, exclusão e a revogação do seu consentimento, quando quiser. O botão para apagar tudo dentro do site ainda não existe. Até lá, peça por mensagem no Bluesky e os seus dados são apagados do banco.</p>
+
+    <h2>Segurança</h2>
+    <ul>
+      <li>O token é guardado só como hash no banco.</li>
+      <li>As chaves de acesso ao banco e ao Bluesky ficam em segredos do serviço, fora do código aberto.</li>
+      <li>O código do projeto é público e pode ser auditado no <a href="https://github.com/kardelly/scrobble-this">GitHub</a>.</li>
+    </ul>
+
+    <h2>Mudanças neste texto</h2>
+    <p>Quando esta política mudar, a data no topo é atualizada. O histórico das mudanças fica no GitHub.</p>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="row">
+        <strong>scrobble-this</strong>
+        <nav aria-label="Rodapé">
+          <a href="./">Início</a>
+          <a href="https://github.com/kardelly/scrobble-this">GitHub</a>
+        </nav>
+      </div>
+      <p>Projeto independente, sem vínculo com YouTube, Google ou Bluesky. Esses nomes pertencem aos seus donos.</p>
+    </div>
+  </footer>
+</body>
+</html>
