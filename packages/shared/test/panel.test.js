@@ -30,6 +30,9 @@ function fakeDb() {
     deleteSession: async (h) => void sessions.delete(h),
     purgeSessions: async () => void calls.purge++,
     scrobbleStats: async () => ({ total: 7, last: '2026-12-02T11:00:00Z' }),
+    getWeekly: async () => ({ enabled: false, connected: false, error: null, last_posted_at: null }),
+    setWeekly: async () => {},
+    deleteSessionByDid: async () => {},
   };
 }
 
@@ -94,6 +97,7 @@ test('GET /me devolve o perfil sem expor hash nem sessão', async () => {
   assert.deepEqual(body, {
     ok: true, did: 'did:plc:abc', handle: 'fulano.bsky.social', has_token: false,
     member_since: '2026-12-02T10:00:00Z', scrobbles: 7, last_scrobble_at: '2026-12-02T11:00:00Z',
+    weekly: { available: false, enabled: false, connected: false, error: null, last_posted_at: null },
   });
   assert.equal(res.headers.get('cache-control'), 'no-store');
 });

@@ -11,7 +11,7 @@
   "response_types": [
     "code"
   ],
-  "scope": "atproto",
+  "scope": "atproto repo:app.bsky.feed.post?action=create blob:image/*",
   "redirect_uris": [
     "https://hakkzimswrcgyieptykr.supabase.co/functions/v1/auth/callback"
   ],

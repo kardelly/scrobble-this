@@ -33,7 +33,9 @@ const metadata = {
   application_type: 'web',
   grant_types: ['authorization_code', 'refresh_token'],
   response_types: ['code'],
-  scope: 'atproto',
+  // Todas as permissões que o app pode pedir. Precisa bater com POST_SCOPE em
+  // supabase/functions/_shared/oauth/post.js (há um teste que confere).
+  scope: 'atproto repo:app.bsky.feed.post?action=create blob:image/*',
   redirect_uris: [`https://${projectRef}.supabase.co/functions/v1/auth/callback`],
   token_endpoint_auth_method: 'private_key_jwt',
   token_endpoint_auth_signing_alg: 'ES256',

@@ -12,6 +12,13 @@
     login_indisponivel: 'O login está indisponível agora. Tente de novo em alguns minutos.',
     erro_interno: 'Algo deu errado do nosso lado. Tente de novo.',
     sessao_expirada: 'Sua sessão expirou. Entre de novo.',
+    post_cancelado: 'Você cancelou no Bluesky. O post semanal continua desligado.',
+    post_nao_autorizado:
+      'O Bluesky não concedeu as duas permissões (criar posts e enviar imagens), ou a conta autorizada era outra. O post semanal continua desligado.',
+    post_falhou: 'Não consegui concluir a autorização no Bluesky. Tente de novo.',
+  };
+  const SUCCESS = {
+    post_ligado: 'Post semanal ligado. Se você ouvir pelo menos 5 músicas na semana, o próximo post sai no domingo.',
   };
 
   function show(name) {
@@ -45,6 +52,12 @@
     return res.status === 204 ? null : res.json();
   }
 
+  /** Mostra o erro certo: sessão vencida volta ao login, o resto vira aviso na própria tela. */
+  function handleFailure(error) {
+    if (error.code === 'sessao_expirada') showLogin(ERRORS.sessao_expirada);
+    else notify(ERRORS.erro_interno);
+  }
+
   // ---------- login ----------
   function showLogin(message) {
     session.clear();
@@ -71,6 +84,45 @@
     return new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
+  const WEEKLY_OFF_TEXT =
+    'Todo domingo, às 20h de Brasília, publicamos no seu Bluesky uma imagem com os seus artistas mais ouvidos da semana. ' +
+    'Para isso o Bluesky vai pedir duas permissões: criar posts e enviar imagens. Nada além disso. ' +
+    'Você desliga quando quiser, aqui ou nas configurações do Bluesky.';
+
+  function renderWeekly(weekly) {
+    $('weekly').hidden = !weekly?.available;
+    if (!weekly?.available) return;
+
+    const needsReconnect = weekly.enabled && (!weekly.connected || weekly.error === 'reauth');
+    const warn = $('weekly-warn');
+    warn.hidden = true;
+
+    if (!weekly.enabled) {
+      $('weekly-explain').textContent = WEEKLY_OFF_TEXT;
+      $('weekly-on').textContent = 'Ligar post semanal';
+      $('weekly-on').hidden = false;
+      $('weekly-off').hidden = true;
+      return;
+    }
+
+    const last = weekly.last_posted_at ? ` O último post foi em ${formatDate(weekly.last_posted_at)}.` : '';
+    $('weekly-explain').textContent = needsReconnect
+      ? 'O post semanal está ligado, mas precisa de uma nova autorização.'
+      : `Ligado. O próximo post sai no domingo, às 20h de Brasília, se você ouvir pelo menos 5 músicas na semana.${last}`;
+
+    if (needsReconnect) {
+      warn.textContent = 'A permissão do Bluesky expirou ou foi retirada. Reconecte para o post voltar a sair.';
+      warn.hidden = false;
+    } else if (weekly.error === 'falha_post') {
+      warn.textContent = 'O último post não saiu. Vamos tentar de novo no próximo domingo.';
+      warn.hidden = false;
+    }
+
+    $('weekly-on').textContent = 'Reconectar';
+    $('weekly-on').hidden = !needsReconnect;
+    $('weekly-off').hidden = false;
+  }
+
   function render(me) {
     $('who').textContent = me.handle ? `@${me.handle}` : me.did;
 
@@ -82,6 +134,7 @@
       ? 'Você já tem um token. Gerar outro invalida o anterior, e a extensão vai precisar do novo.'
       : 'Você ainda não tem um token. A extensão precisa dele para enviar as suas músicas.';
     $('make-token').textContent = me.has_token ? 'Gerar novo token' : 'Gerar token';
+    renderWeekly(me.weekly);
     show('panel');
   }
 
@@ -105,8 +158,7 @@
       notify('');
       render(await api('/me'));
     } catch (error) {
-      if (error.code === 'sessao_expirada') showLogin(ERRORS.sessao_expirada);
-      else notify(ERRORS.erro_interno);
+      handleFailure(error);
     } finally {
       button.disabled = false;
     }
@@ -127,6 +179,36 @@
     }
   });
 
+  // ---------- post semanal ----------
+  $('weekly-on').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const { url } = await api('/me/weekly/connect', { method: 'POST' });
+      // A função devolve o endereço de autorização do Bluesky; só seguimos se for HTTPS.
+      if (new URL(url).protocol !== 'https:') throw new Error('endereço inesperado');
+      window.location.href = url;
+    } catch (error) {
+      button.disabled = false;
+      handleFailure(error);
+    }
+  });
+
+  $('weekly-off').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api('/me/weekly/disconnect', { method: 'POST' });
+      notify('Post semanal desligado. A permissão no Bluesky foi revogada.');
+      render(await api('/me'));
+    } catch (error) {
+      handleFailure(error);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  // ---------- conta ----------
   $('logout').addEventListener('click', async () => {
     try {
       await api('/logout', { method: 'POST' });
@@ -152,10 +234,9 @@
       await api('/me', { method: 'DELETE', body: { confirm: 'apagar-tudo' } });
       $('token-box').hidden = true;
       $('confirm-delete').hidden = true;
-      showLogin('Tudo foi apagado. Se a extensão ainda estiver ligada, ela vai parar de enviar músicas.');
+      showLogin('Tudo foi apagado, e a permissão de postar no Bluesky foi revogada. Se a extensão ainda estiver ligada, ela vai parar de enviar músicas.');
     } catch (error) {
-      if (error.code === 'sessao_expirada') showLogin(ERRORS.sessao_expirada);
-      else notify(ERRORS.erro_interno);
+      handleFailure(error);
     } finally {
       button.disabled = false;
     }
@@ -164,16 +245,24 @@
   // ---------- início ----------
   function start() {
     // O servidor devolve a sessão no fragmento (#s=...), que nunca chega a servidor algum.
+    const params = new URLSearchParams(window.location.search);
     const fromHash = window.location.hash.match(/^#s=(ps_[A-Za-z0-9_-]+)$/);
-    const error = new URLSearchParams(window.location.search).get('erro');
-    if (fromHash || error || window.location.hash) {
+    const error = params.get('erro');
+    const ok = params.get('ok');
+    if (fromHash || error || ok || window.location.hash) {
       history.replaceState(null, '', window.location.pathname);
     }
 
     if (fromHash) session.set(fromHash[1]);
 
+    // Erros do post semanal acontecem com a pessoa já logada: ela volta ao painel com o aviso.
+    if (error?.startsWith('post_') && session.get()) {
+      notify(ERRORS[error] ?? ERRORS.erro_interno);
+      return loadPanel();
+    }
     if (error) return showLogin(ERRORS[error] ?? ERRORS.erro_interno);
     if (!session.get()) return showLogin('');
+    if (ok && SUCCESS[ok]) notify(SUCCESS[ok]);
     loadPanel();
   }
 

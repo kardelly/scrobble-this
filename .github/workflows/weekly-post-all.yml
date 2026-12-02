@@ -1,0 +1,45 @@
+name: Post semanal (todas as pessoas)
+
+# Esta versão só roda quando você dispara à mão. O agendamento de domingo e a troca do
+# workflow antigo (weekly-post.yml) acontecem juntos, num commit só, depois de a primeira
+# pessoa ter ligado o post semanal e o teste ter passado. Assim ninguém recebe post duplicado.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publicar de verdade no Bluesky (desmarcado = só conta os rascunhos)'
+        type: boolean
+        default: false
+
+# O repositório é público: logs e artefatos são visíveis. O job só imprime contagens, nunca
+# nomes, handles, DIDs nem o conteúdo dos posts.
+permissions:
+  contents: read
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Execução manual: publica só se a caixa "publish" estiver marcada. A variável
+      # PUBLISH_WEEKLY NÃO vale aqui (era uma armadilha do workflow antigo).
+      - name: Gerar e publicar os resumos
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WEEKLY_JOB_SECRET: ${{ secrets.WEEKLY_JOB_SECRET }}
+          PROFILE_URL: ${{ vars.PROFILE_URL }}
+          PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+        run: |
+          if [ "$PUBLISH" = "true" ]; then
+            node packages/weekly/src/run-all.js --publish
+          else
+            node packages/weekly/src/run-all.js
+          fi

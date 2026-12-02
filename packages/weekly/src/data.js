@@ -10,6 +10,11 @@ export function createDataSource({ supabaseUrl, serviceKey, fetchImpl = fetch })
   }
 
   return {
+    /** Pessoas com o post semanal ligado. */
+    async listWeeklyUsers() {
+      return get('users?weekly_post=eq.true&select=id,did,handle&order=created_at.asc');
+    },
+
     /** Aceita o DID (estável, recomendado) ou o handle (pode mudar). */
     async findUser(identifier) {
       const column = String(identifier).startsWith('did:') ? 'did' : 'handle';

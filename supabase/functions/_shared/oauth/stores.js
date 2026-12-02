@@ -55,6 +55,13 @@ export function createStateDb({ supabaseUrl, serviceKey, fetchImpl = fetch }) {
  */
 export function createStateStore({ db, importKey, ttlMs = STATE_TTL_MS, now = Date.now }) {
   return {
+    /** Lê só o texto que o app guardou no início do login, sem consumir o estado. */
+    async appState(key) {
+      if (!key) return null;
+      const row = await db.read(key);
+      if (!row || now() - Date.parse(row.created_at) > ttlMs) return null;
+      return row.value?.appState ?? null;
+    },
     async set(key, data) {
       const { dpopKey, ...rest } = data;
       await db.upsert(key, { ...rest, dpopJwk: dpopKey.privateJwk });

@@ -13,7 +13,14 @@ const toBase64Url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g
  * A sessão é um token aleatório que o navegador guarda e o banco guarda só como hash.
  * Autenticação por cabeçalho Authorization (sem cookies), então não há CSRF.
  */
-export function createPanel({ db, siteUrl, now = () => Date.now(), randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n)) }) {
+export function createPanel({
+  db,
+  siteUrl,
+  startConnect, // ({did, userId}) => URL do Bluesky pedindo a permissão de postar (ausente = recurso indisponível)
+  revokeSession = async () => {}, // did => revoga no Bluesky a sessão guardada (melhor esforço)
+  now = () => Date.now(),
+  randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n)),
+}) {
   const origin = new URL(siteUrl).origin;
 
   const corsHeaders = (request) => {
@@ -57,7 +64,7 @@ export function createPanel({ db, siteUrl, now = () => Date.now(), randomBytes =
     });
   }
 
-  const ROUTES = new Set(['/me', '/me/token', '/logout']);
+  const ROUTES = new Set(['/me', '/me/token', '/logout', '/me/weekly/connect', '/me/weekly/disconnect']);
 
   /** Devolve null quando a rota não é do painel. */
   async function handle(request, route) {
@@ -82,7 +89,7 @@ export function createPanel({ db, siteUrl, now = () => Date.now(), randomBytes =
       const { user, tokenHash } = auth;
 
       if (route === '/me' && request.method === 'GET') {
-        const stats = await db.scrobbleStats(user.id);
+        const [stats, weekly] = await Promise.all([db.scrobbleStats(user.id), db.getWeekly(user.id)]);
         return reply(request, {
           ok: true,
           did: user.did,
@@ -91,6 +98,7 @@ export function createPanel({ db, siteUrl, now = () => Date.now(), randomBytes =
           member_since: user.created_at,
           scrobbles: stats.total,
           last_scrobble_at: stats.last,
+          weekly: { available: Boolean(startConnect), ...weekly },
         });
       }
 
@@ -102,7 +110,35 @@ export function createPanel({ db, siteUrl, now = () => Date.now(), randomBytes =
           // corpo ausente ou inválido cai na checagem abaixo
         }
         if (body?.confirm !== 'apagar-tudo') return reply(request, { ok: false, error: 'confirmacao_ausente' }, 400);
+        // Revoga no Bluesky a permissão de postar antes de apagar, para não sobrar acesso por aí.
+        try {
+          await revokeSession(user.did);
+        } catch (err) {
+          console.error('painel: não consegui revogar a sessão do Bluesky:', err?.message);
+        }
         await db.deleteUser(user.id);
+        return reply(request, null, 204);
+      }
+
+      if (route === '/me/weekly/connect' && request.method === 'POST') {
+        if (!startConnect) return reply(request, { ok: false, error: 'post_indisponivel' }, 503);
+        try {
+          const url = await startConnect({ did: user.did, userId: user.id });
+          return reply(request, { ok: true, url: String(url) });
+        } catch (err) {
+          console.error('painel: não consegui iniciar a permissão de postar:', err?.message);
+          return reply(request, { ok: false, error: 'login_indisponivel' }, 502);
+        }
+      }
+
+      if (route === '/me/weekly/disconnect' && request.method === 'POST') {
+        try {
+          await revokeSession(user.did);
+        } catch (err) {
+          console.error('painel: não consegui revogar a sessão do Bluesky:', err?.message);
+        }
+        await db.deleteSessionByDid(user.did);
+        await db.setWeekly(user.id, { enabled: false });
         return reply(request, null, 204);
       }
 
