@@ -27,7 +27,7 @@ const privateMeta = (jwk) => ({ ...jwk, kid, alg: 'ES256' });
 
 const metadata = {
   client_id: `${SITE}/oauth/client-metadata.json`,
-  client_name: 'scrobble-this',
+  client_name: 'scrobble this',
   client_uri: `${SITE}/`,
   policy_uri: `${SITE}/privacidade.html`,
   application_type: 'web',

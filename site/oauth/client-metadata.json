@@ -1,6 +1,6 @@
 {
   "client_id": "https://kardelly.github.io/scrobble-this/oauth/client-metadata.json",
-  "client_name": "scrobble-this",
+  "client_name": "scrobble this",
   "client_uri": "https://kardelly.github.io/scrobble-this/",
   "policy_uri": "https://kardelly.github.io/scrobble-this/privacidade.html",
   "application_type": "web",

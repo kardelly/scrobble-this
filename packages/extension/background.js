@@ -123,7 +123,7 @@ async function refreshIcon() {
     lastIcon = key;
     await chrome.action.setIcon({ imageData: { 16: drawIcon(16, state), 32: drawIcon(32, state) } });
   }
-  const title = `Music Scrobbler: ${state.title}`;
+  const title = `scrobble this: ${state.title}`;
   if (title !== lastTitle) {
     lastTitle = title;
     await chrome.action.setTitle({ title });

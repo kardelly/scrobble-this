@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Music Scrobbler",
-  "version": "0.1.0",
-  "description": "Registra as músicas que você ouve no YouTube Music.",
+  "name": "scrobble this",
+  "version": "0.2.0",
+  "description": "Registra o que você ouve no YouTube Music e, se você quiser, publica um resumo semanal no seu Bluesky.",
   "permissions": [
     "storage",
     "alarms"
@@ -37,7 +37,7 @@
     }
   ],
   "action": {
-    "default_title": "Music Scrobbler",
+    "default_title": "scrobble this",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/idle-16.png",
@@ -53,5 +53,6 @@
     "32": "icons/icon-32.png",
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
-  }
+  },
+  "homepage_url": "https://kardelly.github.io/scrobble-this/"
 }
