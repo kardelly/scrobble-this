@@ -1,85 +1,83 @@
-# scrobble-this
+# scrobble this
 
-Registra as músicas que você ouve no **YouTube Music** (como o Last.fm) e, uma vez por semana, publica no **Bluesky** uma montagem com os artistas mais ouvidos.
+Scrobbles the songs you play on **YouTube Music** (like Last.fm does) and, once a week, posts to your **Bluesky** a collage of your most-played artists.
 
-![Exemplo da montagem semanal](docs/montagem-exemplo.jpg)
+![Example of the weekly collage](docs/montagem-exemplo.jpg)
 
-*Exemplo com capas sintéticas. O artista nº 1 ganha o bloco grande, os demais ficam ao redor.*
+*Example with synthetic covers. The #1 artist gets the large tile; the rest sit around it.*
 
-> **Status: em desenvolvimento.** Funcionam a captura, o envio para o banco, o login com Bluesky (só identidade) e o painel, onde a pessoa gera o token, liga o post semanal e pode apagar os próprios dados. Falta a revisão jurídica da política de privacidade antes de divulgar o projeto.
+**Website:** [kardelly.github.io/scrobble-this](https://kardelly.github.io/scrobble-this/) · **On Bluesky:** [@scrobblethis.bsky.social](https://bsky.app/profile/scrobblethis.bsky.social)
 
-## Como funciona
+> **Status: in development.** Capture, storage, Bluesky sign-in (identity only), the panel and the weekly post all work. The Chrome Web Store listing is under review; until then, install the extension by hand.
+
+## How it works
 
 ```
-YouTube Music ──► Extensão Chrome ──► API (Supabase Edge Function) ──► Postgres (Supabase)
-  (aba aberta)     captura e conta        valida e grava                    scrobbles
-                   o tempo ouvido
+YouTube Music ──► Chrome extension ──► API (Supabase Edge Function) ──► Postgres (Supabase)
+  (open tab)       tracks what you      validates and stores              scrobbles
+                   actually heard
                                                    │
-        GitHub Actions (1x por semana) ◄───────────┘
-          resume a semana ► gera a imagem ► posta no Bluesky
+        GitHub Actions (Sundays) ◄─────────────────┘
+          sums up the week ► renders the image ► Edge Function posts to Bluesky
 ```
 
-- **Extensão:** lê a faixa tocando no player e só registra quando ela foi ouvida pela metade (ou por 4 minutos), a mesma regra do Last.fm. Se a API estiver fora, guarda numa fila local e reenvia depois.
-- **API:** recebe o scrobble com um token pessoal. O banco guarda só o **hash** do token.
-- **Post semanal:** soma os últimos 7 dias, agrupa por artista, gera uma imagem 1080 px (JPEG, abaixo de 1 MB) com texto alternativo e publica no Bluesky de cada pessoa que ligou o post no painel. Semanas com menos de 5 músicas são puladas. A permissão de postar (só criar posts e enviar imagens) é pedida no momento em que a pessoa liga o post, e a sessão do Bluesky fica criptografada no banco.
+- **Extension:** reads the track playing in the player and only scrobbles it once you've heard half of it (or 4 minutes), the same rule Last.fm uses. If the API is down, it keeps a local queue and retries later.
+- **API:** accepts scrobbles signed with a personal token. The database stores only a **hash** of the token.
+- **Sign-in and panel:** Bluesky OAuth, asking only to confirm who you are. In the panel you connect the extension, turn the weekly post on or off, pick the post language (English or Portuguese) and can delete all your data.
+- **Weekly post:** adds up the last 7 days, groups by artist, renders a 1080 px image (JPEG under 1 MB) with alt text and posts it to the Bluesky of everyone who turned it on. Weeks with fewer than 5 songs are skipped. The permission to post (create posts and upload images, nothing else) is requested only when you turn the post on, and the Bluesky session is stored encrypted.
 
-## Estrutura
+## Layout
 
-| Pasta | O que tem |
+| Folder | What's in it |
 |---|---|
-| `packages/extension` | Extensão Chrome (Manifest V3, JavaScript puro) |
-| `packages/collage` | Gerador da montagem (`sharp`) |
-| `packages/weekly` | Resumo semanal e publicação no Bluesky |
-| `packages/shared` | Testes das regras compartilhadas |
-| `supabase/functions` | API (Edge Function) e a validação de scrobbles |
-| `supabase/schema.sql` | Tabelas do banco |
-| `.github/workflows` | Rotina semanal |
+| `packages/extension` | Chrome extension (Manifest V3, plain JavaScript, English and Portuguese) |
+| `packages/collage` | Collage renderer (`sharp`) |
+| `packages/weekly` | Weekly summary and the Sunday job |
+| `packages/shared` | Tests for the shared rules and the backend |
+| `supabase/functions` | `api` (receives scrobbles) and `auth` (sign-in, panel, publishing) |
+| `supabase/migrations` | Database changes, applied in order |
+| `site` | Website, panel and privacy policy (GitHub Pages) |
+| `.github/workflows` | Sunday post and site deploy |
 
-## Começando
+## Getting started
 
-Requisitos: Node 22+, uma conta no Supabase e uma no GitHub.
+Requirements: Node 22+, a Supabase account and a GitHub account.
 
 ```bash
 npm install
 npm test
 ```
 
-1. **Backend:** siga o [SETUP.md](SETUP.md) para criar as tabelas, publicar a função e gerar o seu token.
-2. **Extensão:** em `chrome://extensions`, ative o *Modo do desenvolvedor*, clique em *Carregar sem compactação* e escolha `packages/extension`. Depois, em *Configurações* da extensão, informe a URL da API e o token.
-3. **Ver a montagem de exemplo:** `npm run sample` grava em `out/`.
+1. **Backend:** follow [SETUP.md](SETUP.md) to create the tables and deploy the functions.
+2. **Extension:** in `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and pick `packages/extension`. Then sign in to the panel with Bluesky and click "Connect extension".
+3. **See the example collage:** `npm run sample` writes it to `out/`.
 
-## Post semanal no Bluesky
+## Weekly post
 
-Para uma pessoa só, na sua máquina, o script **não publica sozinho**: sem a opção `--publish`, só gera um rascunho em `out/`. O job de domingo (`run-all.js`) cuida de todas as pessoas que ligaram o post; ele entrega o post pronto à função do Supabase, que é quem tem as sessões e publica.
+The Sunday job (`packages/weekly/src/run-all.js`) builds a post for everyone who turned it on and hands each one to the `auth` function, which holds the Bluesky sessions and publishes. Without `--publish` it only builds drafts and counts them.
 
-```bash
-# rascunho (não posta)
-npm run draft -w @scrobbler/weekly
+GitHub Actions (`weekly-post-all.yml`) runs it on Sundays at 8 PM Brasília time (23:00 UTC). It publishes only when the `PUBLISH_WEEKLY` variable is `true`, or when you run it by hand with "publish" checked.
 
-# publicar de verdade
-npm run publish -w @scrobbler/weekly
-```
+Environment variables (never in the code):
 
-Variáveis de ambiente (nunca no código):
-
-| Variável | Uso |
+| Variable | Purpose |
 |---|---|
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | ler os scrobbles |
-| `SCROBBLER_USER` | apelido do usuário na tabela `users` |
-| `BSKY_HANDLE`, `BSKY_APP_PASSWORD` | só para publicar; use uma **senha de app**, nunca a senha da conta |
-| `MIN_TRACKS` | mínimo de músicas na semana (padrão 5) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | read scrobbles and the list of people |
+| `WEEKLY_JOB_SECRET` | `--publish` only: authorizes the job with the publishing function |
+| `MIN_TRACKS` | minimum songs in a week (default 5) |
 
-**No GitHub Actions** (`weekly-post.yml`): cadastre as chaves acima em *Settings → Secrets and variables → Actions* (`SCROBBLER_USER` como *variable*, as demais como *secrets*). Aos domingos, às 20h de Brasília, o workflow gera o rascunho. Ele só publica se a variável `PUBLISH_WEEKLY` for `true`, ou se você disparar à mão com "publish" marcado.
+## Privacy and security
 
-## Privacidade e segurança
+- The repository is public: **no key or token** belongs in the code. `.gitignore` already excludes `.env` and `out/`.
+- The extension token lives only in the browser; the database keeps just its hash.
+- The Actions log is public, so the job prints only counts: no names, handles, DIDs or post content.
+- Listening history is personal data. See the [privacy policy](https://kardelly.github.io/scrobble-this/privacidade.html).
 
-- O repositório é público: **nenhuma chave ou token** pode entrar no código. O `.gitignore` já exclui `.env` e `out/`.
-- O token da extensão fica só no navegador, e o banco guarda apenas o hash dele.
-- O log do Actions é público, por isso o modo `--quiet` do workflow não imprime artistas nem sobe a imagem.
-- O histórico de escuta é dado pessoal. Antes de outras pessoas usarem, o projeto precisa de política de privacidade e de um botão para apagar os dados.
+## Limitations
 
-## Limitações
+- YouTube Music has **no official API** for listening history. The extension reads the player page and may break if Google changes the site.
+- It only captures what plays in **desktop Chrome**.
 
-- O YouTube Music **não tem API oficial** para histórico. A extensão lê a página do player e pode quebrar se o Google mudar o site.
-- Só captura o que toca no **navegador desktop** (Chrome).
-- Licença: a definir.
+## License
+
+[MIT](LICENSE). An independent project, not affiliated with YouTube, Google or Bluesky.

@@ -1,8 +1,11 @@
 {
   "name": "music-scrobbler",
+  "license": "MIT",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "test": "node --test packages/*/test/*.test.js",
     "sample": "npm run sample -w packages/collage"

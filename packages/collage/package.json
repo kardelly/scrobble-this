@@ -1,6 +1,7 @@
 {
   "name": "@scrobbler/collage",
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "main": "src/collage.js",
   "scripts": {
