@@ -1,0 +1,34 @@
+{
+  "client_id": "https://kardelly.github.io/scrobble-this/oauth/client-metadata.json",
+  "client_name": "scrobble-this",
+  "client_uri": "https://kardelly.github.io/scrobble-this/",
+  "policy_uri": "https://kardelly.github.io/scrobble-this/privacidade.html",
+  "application_type": "web",
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "scope": "atproto",
+  "redirect_uris": [
+    "https://hakkzimswrcgyieptykr.supabase.co/functions/v1/auth/callback"
+  ],
+  "token_endpoint_auth_method": "private_key_jwt",
+  "token_endpoint_auth_signing_alg": "ES256",
+  "dpop_bound_access_tokens": true,
+  "jwks": {
+    "keys": [
+      {
+        "kty": "EC",
+        "x": "OaW4bDNG9MzyZnZoYglx1Mo5mCC9DPpaEuDH4tsvPo0",
+        "y": "JLlvCBswi1C1R6Rb5WyARBi28jHzTBR7KARFt0f9m_A",
+        "crv": "P-256",
+        "kid": "k-9ea2760bef8d",
+        "alg": "ES256",
+        "use": "sig"
+      }
+    ]
+  }
+}
