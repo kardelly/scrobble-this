@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Music Scrobbler · Configurações</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      main { max-width: 420px; margin: 72px auto; padding: 0 20px; }
+      h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+      .lead { margin: 0 0 32px; }
+      label { display: block; margin: 20px 0 6px; font-weight: 500; }
+      input {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--bg);
+      }
+      input:hover { border-color: var(--muted); }
+      .help { margin: 6px 0 0; font-size: 12px; }
+      .actions { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
+      #result { font-size: 12px; }
+      #result.ok { color: var(--ok); }
+      #result.err { color: var(--err); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Music Scrobbler</h1>
+      <p class="lead muted">Registra o que você ouve no YouTube Music.</p>
+
+      <label for="apiUrl">URL da API</label>
+      <input id="apiUrl" type="url" placeholder="https://SEU-PROJETO.supabase.co/functions/v1/api" autocomplete="off" spellcheck="false" />
+
+      <label for="token">Token pessoal</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false" />
+      <p class="help muted">O token fica salvo só neste navegador.</p>
+
+      <div class="actions">
+        <button class="btn primary" id="save" type="button">Salvar e testar</button>
+        <span id="result" role="status"></span>
+      </div>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

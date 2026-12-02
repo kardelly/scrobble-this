@@ -1,0 +1,13 @@
+{
+  "name": "@scrobbler/weekly",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "draft": "node src/run.js",
+    "publish": "node src/run.js --publish"
+  },
+  "dependencies": {
+    "@atproto/api": "^0.15.0",
+    "@scrobbler/collage": "*"
+  }
+}

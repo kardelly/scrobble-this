@@ -1,0 +1,12 @@
+{
+  "name": "@scrobbler/collage",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/collage.js",
+  "scripts": {
+    "sample": "node scripts/sample.js"
+  },
+  "dependencies": {
+    "sharp": "^0.34.0"
+  }
+}

@@ -1,0 +1,23 @@
+const MAX_GRAPHEMES = 300; // limite de texto de um post do Bluesky
+const MAX_NAME = 40;
+
+const segmenter = new Intl.Segmenter('pt-BR', { granularity: 'grapheme' });
+export const countGraphemes = (text) => [...segmenter.segment(text)].length;
+
+const clip = (name) => (name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).trimEnd()}…` : name);
+
+/**
+ * Texto curto do post. Se passar de 300 caracteres, tira artistas do topo-3
+ * (do fim para o começo) até caber; o resumo e o link nunca saem.
+ */
+export function buildPostText({ summary, artists, profileUrl }) {
+  const top = artists.slice(0, 3).map((a, i) => `${i + 1}. ${clip(a.name)} (${a.plays})`);
+
+  for (let n = top.length; n >= 0; n--) {
+    const lines = ['Minha semana no YouTube Music 🎧', ...top.slice(0, n), summary];
+    if (profileUrl) lines.push(profileUrl);
+    const text = lines.join('\n');
+    if (countGraphemes(text) <= MAX_GRAPHEMES) return text;
+  }
+  throw new Error('resumo e link não cabem em 300 caracteres');
+}

@@ -1,0 +1,46 @@
+name: Post semanal no Bluesky
+
+on:
+  schedule:
+    - cron: '0 23 * * 0' # domingo 23:00 UTC = 20:00 em Brasília
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publicar de verdade no Bluesky (desmarcado = só rascunho)'
+        type: boolean
+        default: false
+
+# O repositório é público: logs e artefatos são visíveis. Por isso o rascunho
+# não imprime artistas nem sobe a imagem; revise o conteúdo rodando localmente.
+permissions:
+  contents: read
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Execuções agendadas só publicam quando a variável PUBLISH_WEEKLY do
+      # repositório for exatamente "true". Enquanto isso, geram só o rascunho.
+      - name: Gerar resumo semanal
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SCROBBLER_USER: ${{ vars.SCROBBLER_USER }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          PROFILE_URL: ${{ vars.PROFILE_URL }}
+          PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) || vars.PUBLISH_WEEKLY == 'true' }}
+        run: |
+          if [ "$PUBLISH" = "true" ]; then
+            node packages/weekly/src/run.js --publish --quiet
+          else
+            node packages/weekly/src/run.js --quiet
+          fi
