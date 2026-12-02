@@ -18,12 +18,29 @@ const bump = (map, key) => map.set(key, (map.get(key) ?? 0) + 1);
  * Empate em plays: quem foi ouvido mais recentemente vem primeiro, depois ordem alfabética.
  * @param {{artist: string, cover_url?: string|null, duration_s?: number|null, played_at: string}[]} scrobbles
  */
+/**
+ * Soma o tempo de escuta. Uma música não pode ter durado mais que o intervalo até a próxima
+ * começar: isso corrige as durações infladas que a extensão gravava até a 0.2.1 em álbuns
+ * tocados sem pausa (o vídeo do player continuava o mesmo e a duração ia acumulando).
+ */
+function listeningSeconds(scrobbles) {
+  const plays = scrobbles
+    .map((s) => ({ at: Date.parse(s.played_at), seconds: Math.max(0, s.duration_s ?? 0) }))
+    .sort((a, b) => a.at - b.at);
+  let total = 0;
+  plays.forEach((p, i) => {
+    const gap = i + 1 < plays.length ? (plays[i + 1].at - p.at) / 1000 : Infinity;
+    // intervalo zero ou data ilegível: não dá para saber, fica a duração gravada
+    total += Number.isFinite(gap) && gap > 0 ? Math.min(p.seconds, gap) : p.seconds;
+  });
+  return total;
+}
+
 export function aggregateWeek(scrobbles) {
   const byArtist = new Map();
-  let totalSeconds = 0;
+  const totalSeconds = listeningSeconds(scrobbles);
 
   for (const s of scrobbles) {
-    totalSeconds += s.duration_s ?? 0;
     const key = s.artist.trim().toLowerCase();
     let a = byArtist.get(key);
     if (!a) {

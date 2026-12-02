@@ -22,7 +22,12 @@ function readTrack() {
   if (!title || !artist) return null;
 
   const artwork = meta?.artwork?.at(-1)?.src || bar.querySelector('img.image')?.src || null;
-  const duration = Number.isFinite(video.duration) ? video.duration : 0;
+  // trackDuration vem de duration.js (carregado antes deste arquivo)
+  const duration = trackDuration({
+    sliderMax: bar.querySelector('#progress-bar')?.getAttribute('aria-valuemax'),
+    timeInfo: bar.querySelector('.time-info')?.textContent,
+    videoDuration: video.duration,
+  });
 
   return { title, artist, album, artwork, duration, playing: !video.paused, video };
 }

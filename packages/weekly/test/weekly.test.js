@@ -69,6 +69,28 @@ test('janela de 7 dias termina em "agora"', () => {
   assert.equal(since.toISOString(), '2026-11-24T00:00:00.000Z');
 });
 
+test('tempo de escuta: cada música vale no máximo o intervalo até a próxima começar', () => {
+  // album sem pausa entre faixas: a extensão antiga gravava a duração acumulada
+  const at = (min) => new Date(Date.UTC(2026, 11, 2, 15, min)).toISOString();
+  const r = aggregateWeek([
+    { artist: 'Q', played_at: at(0), duration_s: 300 },
+    { artist: 'Q', played_at: at(5), duration_s: 660 }, // gravou 11 min, mas a próxima veio 5 min depois
+    { artist: 'Q', played_at: at(10), duration_s: 240 },
+    { artist: 'Q', played_at: at(60), duration_s: 200 }, // última: vale a duração gravada
+  ]);
+  assert.equal(r.totalSeconds, 300 + 300 + 240 + 200);
+});
+
+test('tempo de escuta não depende da ordem em que os scrobbles chegam', () => {
+  const at = (min) => new Date(Date.UTC(2026, 11, 2, 15, min)).toISOString();
+  const r = aggregateWeek([
+    { artist: 'Q', played_at: at(5), duration_s: 660 },
+    { artist: 'Q', played_at: at(0), duration_s: 300 },
+    { artist: 'Q', played_at: at(10), duration_s: 240 },
+  ]);
+  assert.equal(r.totalSeconds, 300 + 300 + 240);
+});
+
 test('texto do post cabe em 300 caracteres mesmo com nomes enormes', () => {
   const big = 'A'.repeat(200);
   const text = buildPostText({
