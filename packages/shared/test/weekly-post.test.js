@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createCipher } from '../../../supabase/functions/_shared/oauth/crypto.js';
 import { createSessionStore } from '../../../supabase/functions/_shared/oauth/session-store.js';
 import {
-  POST_SCOPE, createPoster, hasPostPermission, secretsMatch, validatePostInput,
+  POST_SCOPE, createPoster, hasPostPermission, mentionFacets, secretsMatch, validatePostInput,
 } from '../../../supabase/functions/_shared/oauth/post.js';
 import { createAuthHandler } from '../../../supabase/functions/_shared/oauth/handler.js';
 import { createPanel } from '../../../supabase/functions/_shared/oauth/panel.js';
@@ -155,6 +155,26 @@ test('comparação de segredo em tempo constante', async () => {
   assert.equal(await secretsMatch('', ''), false, 'segredo vazio nunca confere');
   assert.equal(await secretsMatch(undefined, 'abc'), false);
   assert.equal(await secretsMatch('abc', undefined), false);
+});
+
+// ---------- menção ao perfil do scrobble this ----------
+test('a menção ao perfil vira facet clicável, com posições em bytes UTF-8', () => {
+  const text = 'Minha semana 🎧 ção\nvia @scrobblethis.bsky.social';
+  const facets = mentionFacets(text);
+  assert.equal(facets.length, 1);
+  const { byteStart, byteEnd } = facets[0].index;
+  const bytes = new TextEncoder().encode(text);
+  assert.equal(new TextDecoder().decode(bytes.slice(byteStart, byteEnd)), '@scrobblethis.bsky.social');
+  assert.deepEqual(facets[0].features, [{ $type: 'app.bsky.richtext.facet#mention', did: 'did:plc:jqvi4acil2t6usrd4bizdy6n' }]);
+  assert.deepEqual(mentionFacets('sem menção'), []);
+});
+
+test('publicador: o post sai com a menção clicável', async () => {
+  const env = fakePosterEnv();
+  const poster = createPoster({ db: env.db, restore: async () => env.session, now: () => new Date('2026-12-06T23:00:00Z') });
+  await poster.post({ ...goodInput(), text: 'Minha semana\nvia @scrobblethis.bsky.social' });
+  const body = JSON.parse(env.log.fetches[1].init.body);
+  assert.equal(body.record.facets[0].features[0].did, 'did:plc:jqvi4acil2t6usrd4bizdy6n');
 });
 
 // ---------- publicador ----------

@@ -10,6 +10,25 @@ const MAX_ALT = 1000;
 const segmenter = new Intl.Segmenter('pt-BR', { granularity: 'grapheme' });
 const countGraphemes = (text) => [...segmenter.segment(text)].length;
 
+// Perfil oficial citado no fim de cada post. O DID não muda se o handle mudar.
+const APP_MENTION = '@scrobblethis.bsky.social';
+const APP_DID = 'did:plc:jqvi4acil2t6usrd4bizdy6n';
+
+/**
+ * O Bluesky não transforma texto em link sozinho: menções precisam de "facets",
+ * com início e fim contados em bytes UTF-8 (não em caracteres).
+ */
+export function mentionFacets(text) {
+  const at = text.lastIndexOf(APP_MENTION);
+  if (at < 0) return [];
+  const enc = new TextEncoder();
+  const byteStart = enc.encode(text.slice(0, at)).length;
+  return [{
+    index: { byteStart, byteEnd: byteStart + enc.encode(APP_MENTION).length },
+    features: [{ $type: 'app.bsky.richtext.facet#mention', did: APP_DID }],
+  }];
+}
+
 /**
  * O Bluesky deixa a pessoa recusar parte das permissões. Só liga o post se vieram as duas
  * (ou a permissão ampla antiga, que as inclui).
@@ -101,6 +120,7 @@ export function createPoster({ db, restore, isAuthError = () => false, now = () 
           record: {
             $type: 'app.bsky.feed.post',
             text,
+            facets: mentionFacets(text),
             createdAt: now().toISOString(),
             embed: { $type: 'app.bsky.embed.images', images: [{ image: blob, alt, aspectRatio: { width, height } }] },
           },

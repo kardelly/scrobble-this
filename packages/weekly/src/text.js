@@ -12,12 +12,16 @@ const clip = (name) => (name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).
  */
 const TITLES = { pt: 'Minha semana no YouTube Music 🎧', en: 'My week on YouTube Music 🎧' };
 
+// Assinatura de todo post: a função que publica transforma a menção em link para o perfil.
+export const SIGNATURE = 'via @scrobblethis.bsky.social';
+
 export function buildPostText({ summary, artists, profileUrl, lang = 'pt' }) {
   const top = artists.slice(0, 3).map((a, i) => `${i + 1}. ${clip(a.name)} (${a.plays})`);
 
   for (let n = top.length; n >= 0; n--) {
     const lines = [TITLES[lang] ?? TITLES.pt, ...top.slice(0, n), summary];
     if (profileUrl) lines.push(profileUrl);
+    lines.push(SIGNATURE);
     const text = lines.join('\n');
     if (countGraphemes(text) <= MAX_GRAPHEMES) return text;
   }

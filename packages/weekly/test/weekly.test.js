@@ -86,7 +86,14 @@ test('texto normal traz os três primeiros e o resumo', () => {
     summary: 'S',
     artists: ['A', 'B', 'C', 'D'].map((name, i) => ({ name, plays: 9 - i })),
   });
-  assert.equal(text, 'Minha semana no YouTube Music 🎧\n1. A (9)\n2. B (8)\n3. C (7)\nS');
+  assert.equal(text, 'Minha semana no YouTube Music 🎧\n1. A (9)\n2. B (8)\n3. C (7)\nS\nvia @scrobblethis.bsky.social');
+});
+
+test('a assinatura com o perfil do scrobble this nunca sai, nem quando o texto é cortado', () => {
+  const big = 'A'.repeat(200);
+  const text = buildPostText({ summary: 'S', artists: [{ name: big, plays: 9 }, { name: big, plays: 8 }], lang: 'en' });
+  assert.ok(text.endsWith('\nvia @scrobblethis.bsky.social'));
+  assert.ok(countGraphemes(text) <= 300);
 });
 
 test('publishPost envia a imagem com alt cortado e aspectRatio', async () => {
