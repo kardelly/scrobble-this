@@ -6,7 +6,7 @@ Registra as músicas que você ouve no **YouTube Music** (como o Last.fm) e, uma
 
 *Exemplo com capas sintéticas. O artista nº 1 ganha o bloco grande, os demais ficam ao redor.*
 
-> **Status: em desenvolvimento.** Funcionam a captura, o envio para o banco, o login com Bluesky (só identidade) e o painel, onde a pessoa gera o token e pode apagar os próprios dados. O post semanal ainda roda só para o autor: abri-lo a outras pessoas exige pedir a permissão de postar e revisar a política de privacidade.
+> **Status: em desenvolvimento.** Funcionam a captura, o envio para o banco, o login com Bluesky (só identidade) e o painel, onde a pessoa gera o token, liga o post semanal e pode apagar os próprios dados. Falta a revisão jurídica da política de privacidade antes de divulgar o projeto.
 
 ## Como funciona
 
@@ -21,7 +21,7 @@ YouTube Music ──► Extensão Chrome ──► API (Supabase Edge Function) 
 
 - **Extensão:** lê a faixa tocando no player e só registra quando ela foi ouvida pela metade (ou por 4 minutos), a mesma regra do Last.fm. Se a API estiver fora, guarda numa fila local e reenvia depois.
 - **API:** recebe o scrobble com um token pessoal. O banco guarda só o **hash** do token.
-- **Post semanal:** soma os últimos 7 dias, agrupa por artista, gera uma imagem 1080 px (JPEG, abaixo de 1 MB) com texto alternativo e publica. Semanas com menos de 5 músicas são puladas.
+- **Post semanal:** soma os últimos 7 dias, agrupa por artista, gera uma imagem 1080 px (JPEG, abaixo de 1 MB) com texto alternativo e publica no Bluesky de cada pessoa que ligou o post no painel. Semanas com menos de 5 músicas são puladas. A permissão de postar (só criar posts e enviar imagens) é pedida no momento em que a pessoa liga o post, e a sessão do Bluesky fica criptografada no banco.
 
 ## Estrutura
 
@@ -50,7 +50,7 @@ npm test
 
 ## Post semanal no Bluesky
 
-O script **não publica sozinho**: sem a opção `--publish`, só gera um rascunho em `out/`.
+Para uma pessoa só, na sua máquina, o script **não publica sozinho**: sem a opção `--publish`, só gera um rascunho em `out/`. O job de domingo (`run-all.js`) cuida de todas as pessoas que ligaram o post; ele entrega o post pronto à função do Supabase, que é quem tem as sessões e publica.
 
 ```bash
 # rascunho (não posta)

@@ -12,6 +12,7 @@ No **SQL Editor** do Supabase, rode nesta ordem, colando o conteúdo de cada arq
 1. `supabase/schema.sql`
 2. `supabase/migrations/20261202120000_oauth_state.sql`
 3. `supabase/migrations/20261202130000_users_panel.sql`
+4. `supabase/migrations/20261202140000_weekly_post.sql`
 
 ## 2. Publicar as funções
 
@@ -39,13 +40,31 @@ node scripts/gen-oauth-key.js
 Depois envie o arquivo gerado ao GitHub. O Bluesky o lê no endereço público do seu site, que
 precisa bater com o `client_id` do arquivo.
 
-## 4. Entrar e gerar o token
+## 4. Segredos do post semanal
+Cria a chave que criptografa as sessões do Bluesky (só no Supabase) e a senha entre o job do
+GitHub e a função que publica (Supabase e GitHub). Nenhum valor aparece na tela. **Rode antes de
+publicar a função**, porque ela só lê os segredos ao iniciar.
+
+```bash
+node scripts/gen-post-secrets.js
+supabase functions deploy auth --no-verify-jwt
+```
+
+A `SESSION_ENC_KEY` nunca é trocada por esse script: trocá-la tornaria ilegíveis as sessões já guardadas.
+
+## 5. Entrar, gerar o token e ligar o post semanal
 Abra `painel.html` no seu site, entre com o Bluesky, clique em **Gerar token** e cole o token e a
 URL da API nas configurações da extensão. A fila acumulada enquanto a extensão estava sem
-configuração é enviada em até 1 minuto.
+configuração é enviada em até 1 minuto. Para o post de domingo, clique em **Ligar post semanal** no painel.
 
 O script `scripts/create-token.js` continua existindo como alternativa para desenvolvimento,
 sem passar pelo login.
+
+## Job de domingo
+O workflow `weekly-post-all.yml` roda aos domingos às 20h de Brasília. Ele só publica quando a
+variável `PUBLISH_WEEKLY` do repositório for `true` (interruptor geral); numa execução manual
+só publica se a caixa "publish" estiver marcada. Precisa dos segredos `SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY` e `WEEKLY_JOB_SECRET` no GitHub.
 
 ## Conferir
 No painel do Supabase: **Table Editor → scrobbles** deve mostrar as músicas ouvidas.

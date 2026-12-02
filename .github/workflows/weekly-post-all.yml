@@ -1,9 +1,11 @@
 name: Post semanal (todas as pessoas)
 
-# Esta versão só roda quando você dispara à mão. O agendamento de domingo e a troca do
-# workflow antigo (weekly-post.yml) acontecem juntos, num commit só, depois de a primeira
-# pessoa ter ligado o post semanal e o teste ter passado. Assim ninguém recebe post duplicado.
+# Roda aos domingos e também sob demanda. Posta para todas as pessoas que ligaram o post
+# semanal no painel; cada semana é reservada no banco antes de postar, então reexecutar
+# nunca duplica um post.
 on:
+  schedule:
+    - cron: '0 23 * * 0' # domingo 23:00 UTC = 20:00 em Brasília
   workflow_dispatch:
     inputs:
       publish:
@@ -28,15 +30,16 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Execução manual: publica só se a caixa "publish" estiver marcada. A variável
-      # PUBLISH_WEEKLY NÃO vale aqui (era uma armadilha do workflow antigo).
+      # Agendado: publica só quando a variável PUBLISH_WEEKLY do repositório for exatamente
+      # "true" (interruptor geral). Manual: publica só se a caixa "publish" estiver marcada;
+      # a variável NÃO vale numa execução manual (era uma armadilha do workflow antigo).
       - name: Gerar e publicar os resumos
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           WEEKLY_JOB_SECRET: ${{ secrets.WEEKLY_JOB_SECRET }}
           PROFILE_URL: ${{ vars.PROFILE_URL }}
-          PUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.publish }}
+          PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'schedule' && vars.PUBLISH_WEEKLY == 'true') }}
         run: |
           if [ "$PUBLISH" = "true" ]; then
             node packages/weekly/src/run-all.js --publish

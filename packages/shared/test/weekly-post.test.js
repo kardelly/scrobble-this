@@ -562,7 +562,7 @@ test('estado do login: appState é lido sem consumir e respeita o prazo', async 
 });
 
 // ---------- consistência entre arquivos ----------
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 test('o escopo declarado nos metadados públicos é exatamente o que o servidor pede', () => {
   const metadata = JSON.parse(readFileSync(new URL('../../../site/oauth/client-metadata.json', import.meta.url), 'utf8'));
@@ -576,9 +576,15 @@ test('os metadados públicos não carregam chave privada', () => {
   for (const key of metadata.jwks.keys) assert.equal('d' in key, false);
 });
 
-test('o workflow novo não agenda nada e não usa PUBLISH_WEEKLY', () => {
+test('o workflow do post semanal agenda domingo e só publica por input ou pelo interruptor', () => {
   const wf = readFileSync(new URL('../../../.github/workflows/weekly-post-all.yml', import.meta.url), 'utf8');
-  assert.ok(!/^\s*schedule:/m.test(wf), 'sem cron até o dia da troca');
-  assert.ok(!/vars\.PUBLISH_WEEKLY/.test(wf));
+  assert.match(wf, /cron: '0 23 \* \* 0'/, 'domingo 20h de Brasília');
   assert.match(wf, /github\.event_name == 'workflow_dispatch' && inputs\.publish/);
+  assert.match(wf, /github\.event_name == 'schedule' && vars\.PUBLISH_WEEKLY == 'true'/);
+  // A variável só vale quando o evento é o agendamento: nunca numa execução manual.
+  assert.ok(!/vars\.PUBLISH_WEEKLY == 'true'\s*\}\}/.test(wf.replace(/\(github\.event_name == 'schedule' && vars\.PUBLISH_WEEKLY == 'true'\)/, '')), 'a variável não pode valer fora do agendamento');
+});
+
+test('o workflow antigo (senha de app) foi removido', () => {
+  assert.equal(existsSync(new URL('../../../.github/workflows/weekly-post.yml', import.meta.url)), false);
 });
