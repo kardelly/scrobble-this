@@ -192,7 +192,7 @@ footer p { max-width: 62ch; margin: 1rem 0 0; }
 }
 @media (max-width: 520px) {
   .bar nav { gap: 1rem; }
-  .bar nav a[href="#como-funciona"] { display: none; }
+  .bar nav a[href="#como-funciona"], .bar nav a[href^="https://github.com"] { display: none; }
   .actions { gap: 1rem; }
 }
 

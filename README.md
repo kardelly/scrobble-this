@@ -6,7 +6,7 @@ Registra as músicas que você ouve no **YouTube Music** (como o Last.fm) e, uma
 
 *Exemplo com capas sintéticas. O artista nº 1 ganha o bloco grande, os demais ficam ao redor.*
 
-> **Status: em desenvolvimento.** Funcionam a captura, o envio para o banco e a geração da montagem. Ainda faltam o login com Bluesky (para outras pessoas usarem) e o site. Hoje o projeto atende uma pessoa, configurada à mão.
+> **Status: em desenvolvimento.** Funcionam a captura, o envio para o banco, o login com Bluesky (só identidade) e o painel, onde a pessoa gera o token e pode apagar os próprios dados. O post semanal ainda roda só para o autor: abri-lo a outras pessoas exige pedir a permissão de postar e revisar a política de privacidade.
 
 ## Como funciona
 
