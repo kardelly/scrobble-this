@@ -63,3 +63,66 @@ export function drawIcon(size, state) {
   paintIcon(ctx, size, state);
   return ctx.getImageData(0, 0, size, size);
 }
+
+// ---------- ícone da barra: transparente e ocupando quase todo o espaço ----------
+// Sem o quadrado roxo, o disco fica bem maior a 16 e 32 px. O anel usa um lilás que
+// aparece tanto na barra clara quanto na escura do Chrome.
+const LAVENDER = '#9b7bd4';
+const RING_R = 50;
+const RING_W = 20;
+const DOT_AT = { x: 106, y: 22, r: 20, gap: 28 };
+
+export function paintToolbarIcon(ctx, size, state) {
+  ctx.clearRect(0, 0, size, size);
+  ctx.save();
+  ctx.scale(size / 128, size / 128);
+  ctx.lineWidth = RING_W;
+
+  // trilho do disco
+  ctx.strokeStyle = LAVENDER;
+  ctx.beginPath();
+  ctx.arc(64, 64, RING_R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // progresso ou anel completo, em laranja
+  ctx.strokeStyle = ORANGE;
+  if (state.ring === 'full') {
+    ctx.beginPath();
+    ctx.arc(64, 64, RING_R, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (state.ring === 'progress' && state.progress > 0) {
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(64, 64, RING_R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * state.progress);
+    ctx.stroke();
+  }
+
+  // centro do disco
+  ctx.fillStyle = LAVENDER;
+  ctx.beginPath();
+  ctx.arc(64, 64, 17, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ponto de estado: abre um recorte transparente em volta para destacar em qualquer fundo
+  if (state.dot) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(DOT_AT.x, DOT_AT.y, DOT_AT.gap, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = state.dot;
+    ctx.beginPath();
+    ctx.arc(DOT_AT.x, DOT_AT.y, DOT_AT.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+/** ImageData do ícone da barra (transparente). */
+export function drawToolbarIcon(size, state) {
+  const canvas = new OffscreenCanvas(size, size);
+  const ctx = canvas.getContext('2d');
+  paintToolbarIcon(ctx, size, state);
+  return ctx.getImageData(0, 0, size, size);
+}

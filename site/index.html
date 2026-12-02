@@ -1,55 +1,59 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>scrobble this: sua semana em música, no seu Bluesky</title>
-  <meta name="description" content="Registra o que você ouve no YouTube Music e, todo domingo, publica no Bluesky uma montagem dos seus artistas mais ouvidos. Gratuito e de código aberto.">
+  <title>scrobble this: your week in music, on your Bluesky</title>
+  <meta name="i18n-title" content="title_home">
+  <meta name="description" content="Scrobbles what you play on YouTube Music and, every Sunday, posts to Bluesky a collage of your most-played artists. Free and open source.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#3f1a6b" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#3f1a6b" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="scrobble this: sua semana em música, no seu Bluesky">
-  <meta property="og:description" content="Registra o que você ouve no YouTube Music e, todo domingo, publica no Bluesky uma montagem dos seus artistas mais ouvidos.">
+  <meta property="og:title" content="scrobble this: your week in music, on your Bluesky">
+  <meta property="og:description" content="Scrobbles what you play on YouTube Music and, every Sunday, posts to Bluesky a collage of your most-played artists.">
   <meta property="og:image" content="https://kardelly.github.io/scrobble-this/img/minha-semana.jpg">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="en" href="https://kardelly.github.io/scrobble-this/">
+  <link rel="alternate" hreflang="pt-BR" href="https://kardelly.github.io/scrobble-this/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%233f1a6b'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <a class="skip" href="#conteudo" data-i18n="skip">Skip to content</a>
 
   <header class="hero">
     <div class="wrap">
       <div class="bar">
-        <a class="mark" href="./" aria-label="scrobble this, página inicial">
+        <a class="mark" href="./" data-i18n-attr="aria-label:mark_label" aria-label="scrobble this, home">
           <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>
           scrobble this
         </a>
-        <nav aria-label="Principal">
-          <a href="#como-funciona">Como funciona</a>
-          <a href="privacidade.html">Privacidade</a>
+        <nav aria-label="Main">
+          <a href="#como-funciona" data-i18n="nav_how">How it works</a>
+          <a href="privacidade.html" data-i18n="nav_privacy">Privacy</a>
           <a href="https://github.com/kardelly/scrobble-this">GitHub</a>
-          <a href="painel.html" data-auth-link="Meu painel">Entrar</a>
+          <a href="painel.html" data-i18n="nav_signin" data-auth-link="nav_my_panel">Sign in</a>
+          <a href="#" class="lang-switch" data-lang-switch lang="pt-BR" aria-label="Mudar para português">PT</a>
         </nav>
       </div>
 
       <div class="hero-grid" id="conteudo">
         <div>
-          <p class="pill rise" style="--i:0">Em desenvolvimento, feito em aberto</p>
-          <h1 class="rise" style="--i:1">Sua semana em música, no seu feed.</h1>
-          <p class="lead rise" style="--i:2">Registra o que você ouve no YouTube Music e, todo domingo, publica no Bluesky uma montagem dos seus artistas mais ouvidos.</p>
+          <p class="pill rise" style="--i:0" data-i18n="pill">In development, built in the open</p>
+          <h1 class="rise" style="--i:1" data-i18n="hero_title">Your week in music, on your feed.</h1>
+          <p class="lead rise" style="--i:2" data-i18n="hero_lead">Scrobbles what you play on YouTube Music and, every Sunday, posts to Bluesky a collage of your most-played artists.</p>
           <div class="actions rise" style="--i:3">
-            <a class="btn" href="#instalar">Ver como instalar</a>
-            <a class="link-quiet" href="https://github.com/kardelly/scrobble-this">Código no GitHub</a>
+            <a class="btn" href="#instalar" data-i18n="cta_install">See how to install</a>
+            <a class="link-quiet" href="https://github.com/kardelly/scrobble-this" data-i18n="cta_code">Code on GitHub</a>
           </div>
         </div>
 
         <figure class="shot rise" style="--i:2">
-          <img src="img/minha-semana.jpg" width="1080" height="678"
-               alt="Montagem dos cinco artistas mais ouvidos da semana, de 26 de novembro a 2 de dezembro. Sabotage, com 3 plays, ocupa o bloco grande à esquerda. Ao lado ficam Queens of the Stone Age, Yaadcore & Spirit Revolution, The Interrupters e The Rolling Stones, com 1 play cada.">
-          <figcaption>Minha semana, <a href="https://bsky.app/profile/kardelly.bsky.social/post/3n3oxck2glt2o">como saiu no Bluesky</a>. As capas pertencem aos seus donos.</figcaption>
+          <img src="img/minha-semana.jpg" width="1080" height="678" data-i18n-attr="alt:hero_img_alt"
+               alt="A collage of the five most-played artists of the week, November 26 to December 2. Sabotage, with 3 plays, takes the large tile on the left. Next to it are Queens of the Stone Age, Yaadcore &amp; Spirit Revolution, The Interrupters and The Rolling Stones, with 1 play each.">
+          <figcaption data-i18n-html="hero_caption">My week, <a href="https://bsky.app/profile/kardelly.bsky.social/post/3n3oxck2glt2o">as it appeared on Bluesky</a>. Covers belong to their owners.</figcaption>
         </figure>
       </div>
     </div>
@@ -58,27 +62,27 @@
   <main>
     <section id="como-funciona" aria-labelledby="t-como">
       <div class="wrap">
-        <h2 id="t-como">Como funciona</h2>
+        <h2 id="t-como" data-i18n="how_title">How it works</h2>
         <ol class="steps">
           <li>
             <span class="num" aria-hidden="true">1</span>
             <div>
-              <h3>Ouça como sempre</h3>
-              <p>A extensão acompanha o player do YouTube Music e só registra o que você ouviu de verdade: metade da faixa, ou quatro minutos.</p>
+              <h3 data-i18n="step1_title">Listen as usual</h3>
+              <p data-i18n="step1_body">The extension follows the YouTube Music player and only scrobbles what you actually heard: half of the track, or four minutes.</p>
             </div>
           </li>
           <li>
             <span class="num" aria-hidden="true">2</span>
             <div>
-              <h3>Cada música vira um registro</h3>
-              <p>Artista, faixa, álbum, capa e horário. Nada além disso.</p>
+              <h3 data-i18n="step2_title">Every song becomes a record</h3>
+              <p data-i18n="step2_body">Artist, track, album, cover art and time. Nothing else.</p>
             </div>
           </li>
           <li>
             <span class="num" aria-hidden="true">3</span>
             <div>
-              <h3>Domingo, um post</h3>
-              <p>Às 20h de Brasília, o scrobble this soma a semana e publica no seu Bluesky uma imagem com os artistas mais ouvidos, o número 1 em destaque. Menos de 5 músicas na semana? Ele não posta. Você liga o post no painel e desliga quando quiser.</p>
+              <h3 data-i18n="step3_title">Sunday, a post</h3>
+              <p data-i18n="step3_body">At 8 PM Brasília time, scrobble this adds up your week and posts to your Bluesky an image with your most-played artists, the top one highlighted. Fewer than 5 songs that week? It doesn’t post. You turn the post on in the panel and off whenever you like.</p>
             </div>
           </li>
         </ol>
@@ -87,41 +91,41 @@
 
     <section class="privacy" id="privacidade" aria-labelledby="t-priv">
       <div class="wrap">
-        <h2 id="t-priv">O que fica guardado</h2>
+        <h2 id="t-priv" data-i18n="privacy_title">What we keep</h2>
         <div class="privacy-grid">
           <div>
-            <h3>Guardamos</h3>
+            <h3 data-i18n="privacy_keep">We keep</h3>
             <ul>
-              <li>Artista, faixa, álbum, capa, duração e o horário em que você ouviu.</li>
-              <li>O seu identificador do Bluesky, para publicar no lugar certo.</li>
-              <li>Apenas o resumo criptográfico do seu token. O token em si fica só no seu navegador.</li>
+              <li data-i18n="keep1">Artist, track, album, cover art, duration and when you listened.</li>
+              <li data-i18n="keep2">Your Bluesky identifier, to post in the right place.</li>
+              <li data-i18n="keep3">Only a cryptographic digest of your token. The token itself stays in your browser.</li>
             </ul>
           </div>
           <div>
-            <h3>Nunca guardamos</h3>
+            <h3 data-i18n="privacy_never">We never keep</h3>
             <ul>
-              <li>A senha da sua conta do Bluesky.</li>
-              <li>O que você ouve fora do YouTube Music.</li>
-              <li>Seu histórico de navegação.</li>
+              <li data-i18n="never1">Your Bluesky account password.</li>
+              <li data-i18n="never2">What you listen to outside YouTube Music.</li>
+              <li data-i18n="never3">Your browsing history.</li>
             </ul>
           </div>
         </div>
-        <p class="more"><a href="privacidade.html">Ler a política de privacidade completa</a></p>
+        <p class="more"><a href="privacidade.html" data-i18n="privacy_more">Read the full privacy policy</a></p>
       </div>
     </section>
 
     <section class="install" id="instalar" aria-labelledby="t-inst">
       <div class="wrap">
-        <h2 id="t-inst">Instalar, por enquanto à mão</h2>
+        <h2 id="t-inst" data-i18n="install_title">Install, by hand for now</h2>
         <ol>
-          <li>Baixe o código no <a href="https://github.com/kardelly/scrobble-this">GitHub</a>.</li>
-          <li>No Chrome, abra <code>chrome://extensions</code> e ative o modo do desenvolvedor.</li>
-          <li>Clique em <em>Carregar sem compactação</em> e escolha a pasta <code>packages/extension</code>.</li>
-          <li>Entre no painel com o seu Bluesky, gere o seu token e cole na extensão, junto com a URL da API que o painel mostra. Se quiser o post de domingo, ligue o post semanal ali mesmo.</li>
+          <li data-i18n-html="install1">Download the code from <a href="https://github.com/kardelly/scrobble-this">GitHub</a>.</li>
+          <li data-i18n-html="install2">In Chrome, open <code>chrome://extensions</code> and turn on developer mode.</li>
+          <li data-i18n-html="install3">Click <em>Load unpacked</em> and pick the <code>packages/extension</code> folder.</li>
+          <li data-i18n="install4">Sign in to the panel with your Bluesky account and click “Connect extension”. If you want the Sunday post, turn on the weekly post there too.</li>
         </ol>
-        <p class="note">A loja de extensões do Chrome ainda não está pronta, então a instalação é manual. O login pede só para confirmar quem você é.</p>
+        <p class="note" data-i18n="install_note">The Chrome Web Store listing isn’t ready yet, so installing is manual. Signing in only asks Bluesky to confirm who you are.</p>
         <div class="cta-row">
-          <a class="btn btn-solid" href="painel.html" data-auth-link="Abrir meu painel">Entrar com Bluesky</a>
+          <a class="btn btn-solid" href="painel.html" data-i18n="cta_signin" data-auth-link="cta_open_panel">Sign in with Bluesky</a>
         </div>
       </div>
     </section>
@@ -131,14 +135,14 @@
     <div class="wrap">
       <div class="row">
         <strong>scrobble this</strong>
-        <nav aria-label="Rodapé">
-          <a href="privacidade.html">Privacidade</a>
+        <nav aria-label="Footer">
+          <a href="privacidade.html" data-i18n="nav_privacy">Privacy</a>
           <a href="https://github.com/kardelly/scrobble-this">GitHub</a>
         </nav>
       </div>
-      <p>Projeto independente, sem vínculo com YouTube, Google ou Bluesky. Esses nomes pertencem aos seus donos.</p>
+      <p data-i18n="footer_disclaimer">An independent project, not affiliated with YouTube, Google or Bluesky. Those names belong to their owners.</p>
     </div>
   </footer>
-  <script src="session-nav.js"></script>
+  <script src="i18n.js"></script>
 </body>
 </html>

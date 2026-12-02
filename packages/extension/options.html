@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>scrobble this · Configurações avançadas</title>
+    <meta name="i18n-title" content="optionsTitle" />
+    <title>scrobble this · Advanced settings</title>
     <link rel="stylesheet" href="styles.css" />
     <style>
       main { max-width: 420px; margin: 72px auto; padding: 0 20px; }
@@ -27,23 +28,24 @@
   </head>
   <body>
     <main>
-      <h1>scrobble this</h1>
-      <p class="lead muted">Normalmente você não precisa desta tela: entre no painel do site e clique em <strong>Conectar extensão</strong>. Use os campos abaixo só para testes.</p>
+      <h1 data-i18n="extName">scrobble this</h1>
+      <p class="lead muted" data-i18n="optionsLead"></p>
 
-      <label for="apiUrl">URL da API</label>
-      <input id="apiUrl" type="url" placeholder="(padrão do projeto)" autocomplete="off" spellcheck="false" />
-      <p class="help muted">Deixe em branco para usar o endereço padrão.</p>
+      <label for="apiUrl" data-i18n="optionsApiLabel">API URL</label>
+      <input id="apiUrl" type="url" data-i18n-placeholder="optionsApiPlaceholder" autocomplete="off" spellcheck="false" />
+      <p class="help muted" data-i18n="optionsApiHelp"></p>
 
-      <label for="token">Token pessoal</label>
+      <label for="token" data-i18n="optionsTokenLabel">Personal token</label>
       <input id="token" type="password" autocomplete="off" spellcheck="false" />
-      <p class="help muted">O token fica salvo só neste navegador.</p>
+      <p class="help muted" data-i18n="optionsTokenHelp"></p>
 
       <div class="actions">
-        <button class="btn primary" id="save" type="button">Salvar e testar</button>
+        <button class="btn primary" id="save" type="button" data-i18n="optionsSave">Save and test</button>
         <span id="result" role="status"></span>
       </div>
     </main>
     <script src="config.js"></script>
+    <script src="i18n.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

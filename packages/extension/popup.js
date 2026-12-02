@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const STALE_MS = 10_000;
 const { PANEL_URL } = globalThis.SCROBBLER_CONFIG;
+const t = globalThis.t; // de i18n.js
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const openPanel = () => chrome.tabs.create({ url: PANEL_URL });
@@ -41,10 +42,10 @@ function renderTrack(np, connected) {
   bar.append(fill);
 
   let hint;
-  if (np.scrobbled) hint = connected ? 'Registrado' : 'Guardado na fila até conectar';
-  else if (!np.playing) hint = 'Pausado';
-  else if (np.needed) hint = `Registra em ${fmt(Math.max(0, np.needed - np.played))}`;
-  else hint = 'Faixa curta demais para registrar';
+  if (np.scrobbled) hint = connected ? t('hintScrobbled') : t('hintQueuedUntilConnect');
+  else if (!np.playing) hint = t('hintPaused');
+  else if (np.needed) hint = t('hintScrobblesIn', [fmt(Math.max(0, np.needed - np.played))]);
+  else hint = t('hintTooShort');
 
   const meta = el('div', 'meta');
   meta.append(el('div', 'title', np.title), el('div', 'artist', np.artist), bar, el('div', 'hint', hint));
@@ -60,26 +61,22 @@ async function render() {
   const today = data.today?.date === new Date().toLocaleDateString('sv-SE') ? data.today.count : 0;
   const queued = data.queue?.length ?? 0;
 
-  $('today').textContent = `Hoje: ${today}`;
-  $('queue').textContent = queued ? `Na fila: ${queued}` : '';
+  $('today').textContent = t('todayCount', [String(today)]);
+  $('queue').textContent = queued ? t('queueCount', [String(queued)]) : '';
 
   const invalidToken = connected && data.status === 'invalid-token';
-  if (!connected) setStatus('warn', 'Não conectada');
-  else if (invalidToken) setStatus('err', 'Conexão expirada');
-  else if (data.status === 'offline' || queued) setStatus('warn', 'Sem conexão com a API');
-  else setStatus('ok', 'Conectado');
+  if (!connected) setStatus('warn', t('statusNotConnected'));
+  else if (invalidToken) setStatus('err', t('statusExpired'));
+  else if (data.status === 'offline' || queued) setStatus('warn', t('statusOffline'));
+  else setStatus('ok', t('statusConnected'));
 
-  const connectAction = { label: 'Conectar', onClick: openPanel };
-  if (!connected) {
-    return renderEmpty('Conecte a extensão', 'Entre no painel com o seu Bluesky e clique em "Conectar extensão". As músicas ouvidas até lá ficam guardadas.', connectAction);
-  }
-  if (invalidToken) {
-    return renderEmpty('Conecte de novo', 'A conexão desta extensão não vale mais. Entre no painel e clique em "Conectar extensão".', connectAction);
-  }
+  const connectAction = { label: t('connectButton'), onClick: openPanel };
+  if (!connected) return renderEmpty(t('emptyConnectTitle'), t('emptyConnectBody'), connectAction);
+  if (invalidToken) return renderEmpty(t('emptyReconnectTitle'), t('emptyReconnectBody'), connectAction);
 
   const np = data.nowPlaying;
   if (np && Date.now() - np.updatedAt < STALE_MS) renderTrack(np, connected);
-  else renderEmpty('Nada tocando', 'Abra o YouTube Music e dê o play em uma música.');
+  else renderEmpty(t('emptyIdleTitle'), t('emptyIdleBody'));
 }
 
 $('open-panel').addEventListener('click', openPanel);

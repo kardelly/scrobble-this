@@ -1,0 +1,172 @@
+{
+  "extName": {
+    "message": "scrobble this"
+  },
+  "extDescription": {
+    "message": "Scrobble what you play on YouTube Music and, if you want, post a weekly recap of your top artists to Bluesky."
+  },
+  "actionTitle": {
+    "message": "scrobble this"
+  },
+  "iconTitle": {
+    "message": "scrobble this: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupConnecting": {
+    "message": "Connecting…"
+  },
+  "popupOpenPanel": {
+    "message": "Open panel"
+  },
+  "statusNotConnected": {
+    "message": "Not connected"
+  },
+  "statusExpired": {
+    "message": "Connection expired"
+  },
+  "statusOffline": {
+    "message": "Can't reach the server"
+  },
+  "statusConnected": {
+    "message": "Connected"
+  },
+  "todayCount": {
+    "message": "Today: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "queueCount": {
+    "message": "In queue: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "connectButton": {
+    "message": "Connect"
+  },
+  "emptyConnectTitle": {
+    "message": "Connect the extension"
+  },
+  "emptyConnectBody": {
+    "message": "Sign in to the panel with your Bluesky account and click \"Connect extension\". Songs you play until then are kept."
+  },
+  "emptyReconnectTitle": {
+    "message": "Connect again"
+  },
+  "emptyReconnectBody": {
+    "message": "This extension's connection is no longer valid. Sign in to the panel and click \"Connect extension\"."
+  },
+  "emptyIdleTitle": {
+    "message": "Nothing playing"
+  },
+  "emptyIdleBody": {
+    "message": "Open YouTube Music and play a song."
+  },
+  "hintScrobbled": {
+    "message": "Scrobbled"
+  },
+  "hintQueuedUntilConnect": {
+    "message": "Kept in the queue until you connect"
+  },
+  "hintPaused": {
+    "message": "Paused"
+  },
+  "hintScrobblesIn": {
+    "message": "Scrobbles in $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "hintTooShort": {
+    "message": "Too short to scrobble"
+  },
+  "iconConnect": {
+    "message": "Connect the extension"
+  },
+  "iconExpired": {
+    "message": "Connection expired: connect again in the panel"
+  },
+  "iconQueueOne": {
+    "message": "1 song in the queue"
+  },
+  "iconQueueMany": {
+    "message": "$COUNT$ songs in the queue",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "iconOffline": {
+    "message": "Can't reach the server"
+  },
+  "iconIdle": {
+    "message": "Nothing playing"
+  },
+  "iconScrobbled": {
+    "message": "Scrobbled: $TRACK$",
+    "placeholders": {
+      "track": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "scrobble this · Advanced settings"
+  },
+  "optionsLead": {
+    "message": "You usually don't need this page: sign in to the panel and click \"Connect extension\". Use the fields below only for testing."
+  },
+  "optionsApiLabel": {
+    "message": "API URL"
+  },
+  "optionsApiPlaceholder": {
+    "message": "(project default)"
+  },
+  "optionsApiHelp": {
+    "message": "Leave blank to use the default address."
+  },
+  "optionsTokenLabel": {
+    "message": "Personal token"
+  },
+  "optionsTokenHelp": {
+    "message": "The token is stored only in this browser."
+  },
+  "optionsSave": {
+    "message": "Save and test"
+  },
+  "optionsErrHttps": {
+    "message": "The URL must start with https://"
+  },
+  "optionsErrToken": {
+    "message": "Enter the token."
+  },
+  "optionsTesting": {
+    "message": "Testing…"
+  },
+  "optionsOk": {
+    "message": "Saved. The API is responding."
+  },
+  "optionsBadStatus": {
+    "message": "Saved, but the API answered $STATUS$.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsUnreachable": {
+    "message": "Saved, but I couldn't reach the API."
+  }
+}

@@ -3,7 +3,7 @@
 
 import './config.js';
 import { computeIconState, iconKey } from './icon-state.js';
-import { drawIcon } from './icon-draw.js';
+import { drawToolbarIcon } from './icon-draw.js';
 
 const QUEUE_KEY = 'queue';
 const { API_URL, SITE_ORIGIN, PANEL_URL, TOKEN_RE } = globalThis.SCROBBLER_CONFIG;
@@ -105,6 +105,7 @@ chrome.alarms?.onAlarm.addListener((a) => a.name === 'flush' && flush());
 // ---------- ícone da barra ----------
 // O desenho só é refeito quando o estado visual muda (passo do anel, ponto); a dica pode
 // mudar a cada atualização do player sem custo de redesenho.
+const t = (key, substitutions) => chrome.i18n.getMessage(key, substitutions) || key;
 let lastIcon = null;
 let lastTitle = null;
 
@@ -116,14 +117,14 @@ async function refreshIcon() {
     queueLength: data[QUEUE_KEY]?.length ?? 0,
     nowPlaying: data.nowPlaying,
     now: Date.now(),
-  });
+  }, t);
 
   const key = iconKey(state);
   if (key !== lastIcon) {
     lastIcon = key;
-    await chrome.action.setIcon({ imageData: { 16: drawIcon(16, state), 32: drawIcon(32, state) } });
+    await chrome.action.setIcon({ imageData: { 16: drawToolbarIcon(16, state), 32: drawToolbarIcon(32, state) } });
   }
-  const title = `scrobble this: ${state.title}`;
+  const title = t('iconTitle', [state.title]);
   if (title !== lastTitle) {
     lastTitle = title;
     await chrome.action.setTitle({ title });

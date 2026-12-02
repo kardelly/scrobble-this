@@ -224,3 +224,14 @@ footer p { max-width: 62ch; margin: 1rem 0 0; }
 .confirm { margin-top: 1.5rem; padding: 1.25rem; border: 1px solid var(--danger); border-radius: 12px; }
 .confirm h3 { margin: 0 0 0.5rem; }
 .confirm p { max-width: 54ch; }
+
+/* ---------- troca de idioma ---------- */
+.bar nav .lang-switch {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}

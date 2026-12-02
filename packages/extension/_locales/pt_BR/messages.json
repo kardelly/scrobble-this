@@ -1,0 +1,172 @@
+{
+  "extName": {
+    "message": "scrobble this"
+  },
+  "extDescription": {
+    "message": "Registra o que você ouve no YouTube Music e, se você quiser, publica um resumo semanal no seu Bluesky."
+  },
+  "actionTitle": {
+    "message": "scrobble this"
+  },
+  "iconTitle": {
+    "message": "scrobble this: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupConnecting": {
+    "message": "Conectando…"
+  },
+  "popupOpenPanel": {
+    "message": "Abrir painel"
+  },
+  "statusNotConnected": {
+    "message": "Não conectada"
+  },
+  "statusExpired": {
+    "message": "Conexão expirada"
+  },
+  "statusOffline": {
+    "message": "Sem conexão com a API"
+  },
+  "statusConnected": {
+    "message": "Conectado"
+  },
+  "todayCount": {
+    "message": "Hoje: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "queueCount": {
+    "message": "Na fila: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "connectButton": {
+    "message": "Conectar"
+  },
+  "emptyConnectTitle": {
+    "message": "Conecte a extensão"
+  },
+  "emptyConnectBody": {
+    "message": "Entre no painel com o seu Bluesky e clique em \"Conectar extensão\". As músicas ouvidas até lá ficam guardadas."
+  },
+  "emptyReconnectTitle": {
+    "message": "Conecte de novo"
+  },
+  "emptyReconnectBody": {
+    "message": "A conexão desta extensão não vale mais. Entre no painel e clique em \"Conectar extensão\"."
+  },
+  "emptyIdleTitle": {
+    "message": "Nada tocando"
+  },
+  "emptyIdleBody": {
+    "message": "Abra o YouTube Music e dê o play em uma música."
+  },
+  "hintScrobbled": {
+    "message": "Registrado"
+  },
+  "hintQueuedUntilConnect": {
+    "message": "Guardado na fila até conectar"
+  },
+  "hintPaused": {
+    "message": "Pausado"
+  },
+  "hintScrobblesIn": {
+    "message": "Registra em $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "hintTooShort": {
+    "message": "Faixa curta demais para registrar"
+  },
+  "iconConnect": {
+    "message": "Conecte a extensão"
+  },
+  "iconExpired": {
+    "message": "Conexão expirada: conecte de novo no painel"
+  },
+  "iconQueueOne": {
+    "message": "1 música na fila"
+  },
+  "iconQueueMany": {
+    "message": "$COUNT$ músicas na fila",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "iconOffline": {
+    "message": "Sem conexão com a API"
+  },
+  "iconIdle": {
+    "message": "Nada tocando"
+  },
+  "iconScrobbled": {
+    "message": "Registrado: $TRACK$",
+    "placeholders": {
+      "track": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsTitle": {
+    "message": "scrobble this · Configurações avançadas"
+  },
+  "optionsLead": {
+    "message": "Normalmente você não precisa desta tela: entre no painel do site e clique em \"Conectar extensão\". Use os campos abaixo só para testes."
+  },
+  "optionsApiLabel": {
+    "message": "URL da API"
+  },
+  "optionsApiPlaceholder": {
+    "message": "(padrão do projeto)"
+  },
+  "optionsApiHelp": {
+    "message": "Deixe em branco para usar o endereço padrão."
+  },
+  "optionsTokenLabel": {
+    "message": "Token pessoal"
+  },
+  "optionsTokenHelp": {
+    "message": "O token fica salvo só neste navegador."
+  },
+  "optionsSave": {
+    "message": "Salvar e testar"
+  },
+  "optionsErrHttps": {
+    "message": "A URL precisa começar com https://"
+  },
+  "optionsErrToken": {
+    "message": "Informe o token."
+  },
+  "optionsTesting": {
+    "message": "Testando…"
+  },
+  "optionsOk": {
+    "message": "Salvo. API respondendo."
+  },
+  "optionsBadStatus": {
+    "message": "Salvo, mas a API respondeu $STATUS$.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "optionsUnreachable": {
+    "message": "Salvo, mas não consegui alcançar a API."
+  }
+}

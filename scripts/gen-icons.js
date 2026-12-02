@@ -22,13 +22,22 @@ function svg(size, { arc }) {
 </svg>`;
 }
 
+// Ícone padrão da barra (ocioso), transparente: mesma geometria de paintToolbarIcon.
+function toolbarSvg(size) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#9b7bd4" stroke-width="20"/>
+  <circle cx="64" cy="64" r="17" fill="#9b7bd4"/>
+</svg>`;
+}
+
 mkdirSync(OUT, { recursive: true });
 const jobs = [
   ...[16, 32, 48, 128].map((size) => ({ name: `icon-${size}.png`, size, arc: true })),
-  ...[16, 32].map((size) => ({ name: `idle-${size}.png`, size, arc: false })),
+  ...[16, 32].map((size) => ({ name: `idle-${size}.png`, size, toolbar: true })),
 ];
-for (const { name, size, arc } of jobs) {
-  const png = await sharp(Buffer.from(svg(size, { arc }))).png({ compressionLevel: 9 }).toBuffer();
+for (const { name, size, arc, toolbar } of jobs) {
+  const source = toolbar ? toolbarSvg(size) : svg(size, { arc });
+  const png = await sharp(Buffer.from(source)).png({ compressionLevel: 9 }).toBuffer();
   writeFileSync(new URL(name, OUT), png);
   console.log(`${name} (${png.length} bytes)`);
 }

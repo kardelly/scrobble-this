@@ -21,8 +21,20 @@ const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8'));
 // ---------- manifest ----------
 check(manifest.manifest_version === 3, 'manifest_version precisa ser 3');
 check(/^\d+(\.\d+){0,3}$/.test(manifest.version), `versão inválida: ${manifest.version}`);
-check(manifest.name && manifest.name.length <= 75, 'nome ausente ou com mais de 75 caracteres');
-check(manifest.description && manifest.description.length <= 132, 'descrição ausente ou com mais de 132 caracteres');
+// nome e descrição podem vir dos arquivos de idioma (__MSG_chave__)
+const locales = existsSync(join(ROOT, '_locales')) ? readdirSync(join(ROOT, '_locales')) : [];
+const resolve = (value, locale) => {
+  const key = /^__MSG_(\w+)__$/.exec(value ?? '')?.[1];
+  if (!key) return value;
+  return JSON.parse(readFileSync(join(ROOT, '_locales', locale, 'messages.json'), 'utf8'))[key]?.message;
+};
+if (/^__MSG_/.test(manifest.name ?? '')) check(locales.includes(manifest.default_locale), 'default_locale ausente em _locales');
+for (const locale of locales.length ? locales : [null]) {
+  const name = resolve(manifest.name, locale);
+  const description = resolve(manifest.description, locale);
+  check(name && name.length <= 75, `${locale ?? 'manifest'}: nome ausente ou com mais de 75 caracteres`);
+  check(description && description.length <= 132, `${locale ?? 'manifest'}: descrição ausente ou com mais de 132 caracteres`);
+}
 for (const size of ['16', '32', '48', '128']) check(manifest.icons?.[size], `falta o ícone de ${size} px no manifest`);
 
 // todo arquivo citado no manifest precisa existir
@@ -74,5 +86,5 @@ if (zip.status !== 0) {
 }
 
 console.log(`Pacote: ${relative(process.cwd(), zipPath)} (${(statSync(zipPath).size / 1024).toFixed(1)} KB)`);
-console.log(`${manifest.name} ${manifest.version}, ${files.length} arquivos:`);
+console.log(`${resolve(manifest.name, manifest.default_locale)} ${manifest.version}, ${files.length} arquivos (idiomas: ${locales.join(', ') || 'nenhum'}):`);
 for (const f of files) console.log(`  ${f}`);

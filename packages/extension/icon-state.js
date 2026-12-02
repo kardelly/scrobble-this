@@ -21,34 +21,34 @@ function formatClock(seconds) {
 /**
  * @returns {{kind: 'attention'|'offline'|'registered'|'playing'|'idle', ring: 'dim'|'progress'|'full', progress: number, dot: string|null, title: string}}
  */
-export function computeIconState({ configured, status, queueLength = 0, nowPlaying, now = Date.now() }) {
+export function computeIconState({ configured, status, queueLength = 0, nowPlaying, now = Date.now() }, t = (key) => key) {
   if (!configured) {
-    return { kind: 'attention', ring: 'dim', progress: 0, dot: DOT_COLORS.attention, title: 'Configure a extensão' };
+    return { kind: 'attention', ring: 'dim', progress: 0, dot: DOT_COLORS.attention, title: t('iconConnect') };
   }
   if (status === 'invalid-token') {
-    return { kind: 'attention', ring: 'dim', progress: 0, dot: DOT_COLORS.attention, title: 'Token inválido: gere outro no painel' };
+    return { kind: 'attention', ring: 'dim', progress: 0, dot: DOT_COLORS.attention, title: t('iconExpired') };
   }
   if (queueLength > 0 || status === 'offline') {
-    const title = queueLength > 0
-      ? `${queueLength} ${queueLength === 1 ? 'música' : 'músicas'} na fila`
-      : 'Sem conexão com a API';
+    let title = t('iconOffline');
+    if (queueLength === 1) title = t('iconQueueOne');
+    else if (queueLength > 1) title = t('iconQueueMany', [String(queueLength)]);
     return { kind: 'offline', ring: 'dim', progress: 0, dot: DOT_COLORS.offline, title };
   }
 
   const fresh = nowPlaying && Number.isFinite(nowPlaying.updatedAt) && now - nowPlaying.updatedAt < STALE_MS;
-  if (!fresh) return { kind: 'idle', ring: 'dim', progress: 0, dot: null, title: 'Nada tocando' };
+  if (!fresh) return { kind: 'idle', ring: 'dim', progress: 0, dot: null, title: t('iconIdle') };
 
   if (nowPlaying.scrobbled) {
-    return { kind: 'registered', ring: 'full', progress: 1, dot: DOT_COLORS.registered, title: `Registrado: ${nowPlaying.title}` };
+    return { kind: 'registered', ring: 'full', progress: 1, dot: DOT_COLORS.registered, title: t('iconScrobbled', [nowPlaying.title]) };
   }
 
   const ratio = nowPlaying.needed > 0 ? Math.min(1, Math.max(0, nowPlaying.played / nowPlaying.needed)) : 0;
   const progress = Math.floor(ratio * PROGRESS_STEPS) / PROGRESS_STEPS;
 
   let title;
-  if (!nowPlaying.playing) title = 'Pausado';
-  else if (nowPlaying.needed > 0) title = `Registra em ${formatClock(nowPlaying.needed - nowPlaying.played)}`;
-  else title = 'Faixa curta demais para registrar';
+  if (!nowPlaying.playing) title = t('hintPaused');
+  else if (nowPlaying.needed > 0) title = t('hintScrobblesIn', [formatClock(nowPlaying.needed - nowPlaying.played)]);
+  else title = t('hintTooShort');
 
   return { kind: 'playing', ring: 'progress', progress, dot: null, title };
 }

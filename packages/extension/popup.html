@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="i18n-title" content="extName" />
     <title>scrobble this</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="popup.css" />
@@ -11,20 +12,21 @@
     <main class="popup">
       <header class="row head">
         <span class="dot" id="dot" aria-hidden="true"></span>
-        <span id="status" role="status">Conectando…</span>
+        <span id="status" role="status" data-i18n="popupConnecting">Connecting…</span>
       </header>
 
       <section id="now" class="now" aria-live="polite"></section>
 
       <footer class="foot">
         <div class="stats muted">
-          <span id="today">Hoje: 0</span>
+          <span id="today"></span>
           <span id="queue"></span>
         </div>
-        <button class="link" id="open-panel" type="button">Abrir painel</button>
+        <button class="link" id="open-panel" type="button" data-i18n="popupOpenPanel">Open panel</button>
       </footer>
     </main>
     <script src="config.js"></script>
+    <script src="i18n.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

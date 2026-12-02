@@ -1,0 +1,301 @@
+// Idiomas do site: inglês (padrão) e português.
+// Escolha: o que a pessoa escolheu no botão EN/PT; se não escolheu, o idioma do navegador.
+//   data-i18n="chave"            -> textContent
+//   data-i18n-html="chave"       -> innerHTML (só textos deste arquivo, com <a>, <em>, <code>)
+//   data-i18n-attr="alt:chave"   -> atributos (vários separados por ;)
+//   data-lang="en|pt"            -> blocos longos (a política): mostra só o do idioma atual
+//   data-auth-link="chave"       -> texto alternativo para quem já entrou no painel
+//   data-lang-switch             -> botão EN/PT
+//   <meta name="i18n-title" content="chave"> -> título da página
+(() => {
+  const REPO = 'https://github.com/kardelly/scrobble-this';
+  const POST = 'https://bsky.app/profile/kardelly.bsky.social/post/3n3oxck2glt2o';
+
+  const STRINGS = {
+    en: {
+      // comum
+      skip: 'Skip to content',
+      mark_label: 'scrobble this, home',
+      nav_how: 'How it works',
+      nav_privacy: 'Privacy',
+      nav_home: 'Home',
+      nav_signin: 'Sign in',
+      nav_my_panel: 'My panel',
+      lang_switch_label: 'Mudar para português',
+      footer_disclaimer: 'An independent project, not affiliated with YouTube, Google or Bluesky. Those names belong to their owners.',
+
+      // landing
+      title_home: 'scrobble this: your week in music, on your Bluesky',
+      pill: 'In development, built in the open',
+      hero_title: 'Your week in music, on your feed.',
+      hero_lead: 'Scrobbles what you play on YouTube Music and, every Sunday, posts to Bluesky a collage of your most-played artists.',
+      cta_install: 'See how to install',
+      cta_code: 'Code on GitHub',
+      hero_img_alt: 'A collage of the five most-played artists of the week, November 26 to December 2. Sabotage, with 3 plays, takes the large tile on the left. Next to it are Queens of the Stone Age, Yaadcore & Spirit Revolution, The Interrupters and The Rolling Stones, with 1 play each.',
+      hero_caption: `My week, <a href="${POST}">as it appeared on Bluesky</a>. Covers belong to their owners.`,
+      how_title: 'How it works',
+      step1_title: 'Listen as usual',
+      step1_body: 'The extension follows the YouTube Music player and only scrobbles what you actually heard: half of the track, or four minutes.',
+      step2_title: 'Every song becomes a record',
+      step2_body: 'Artist, track, album, cover art and time. Nothing else.',
+      step3_title: 'Sunday, a post',
+      step3_body: 'At 8 PM Brasília time, scrobble this adds up your week and posts to your Bluesky an image with your most-played artists, the top one highlighted. Fewer than 5 songs that week? It doesn’t post. You turn the post on in the panel and off whenever you like.',
+      privacy_title: 'What we keep',
+      privacy_keep: 'We keep',
+      keep1: 'Artist, track, album, cover art, duration and when you listened.',
+      keep2: 'Your Bluesky identifier, to post in the right place.',
+      keep3: 'Only a cryptographic digest of your token. The token itself stays in your browser.',
+      privacy_never: 'We never keep',
+      never1: 'Your Bluesky account password.',
+      never2: 'What you listen to outside YouTube Music.',
+      never3: 'Your browsing history.',
+      privacy_more: 'Read the full privacy policy',
+      install_title: 'Install, by hand for now',
+      install1: `Download the code from <a href="${REPO}">GitHub</a>.`,
+      install2: 'In Chrome, open <code>chrome://extensions</code> and turn on developer mode.',
+      install3: 'Click <em>Load unpacked</em> and pick the <code>packages/extension</code> folder.',
+      install4: 'Sign in to the panel with your Bluesky account and click “Connect extension”. If you want the Sunday post, turn on the weekly post there too.',
+      install_note: 'The Chrome Web Store listing isn’t ready yet, so installing is manual. Signing in only asks Bluesky to confirm who you are.',
+      cta_signin: 'Sign in with Bluesky',
+      cta_open_panel: 'Open my panel',
+
+      // política
+      title_privacy: 'Privacy policy · scrobble this',
+
+      // painel
+      title_panel: 'Panel · scrobble this',
+      loading: 'Loading…',
+      loading_label: 'Loading',
+      login_title: 'Sign in',
+      login_lead: 'Use your Bluesky account to see your history and connect the extension.',
+      handle_label: 'Your Bluesky handle',
+      handle_placeholder: 'you.bsky.social',
+      login_button: 'Sign in with Bluesky',
+      login_note: 'Bluesky will only ask to confirm who you are. We get no access to post or read anything from your account.',
+      hello: 'Hi,',
+      stats_one: '{n} song scrobbled.',
+      stats_many: '{n} songs scrobbled.',
+      stats_last: ' The last one was on {date}.',
+      ext_title: 'Extension',
+      connect_ext: 'Connect extension',
+      reconnect_ext: 'Connect again',
+      make_token: 'Generate token',
+      make_new_token: 'Generate new token',
+      make_token_manual: 'Generate a token to paste by hand',
+      ext_present_connected: 'The extension in this browser is already connected. Connecting again creates a new connection, and the previous one stops working.',
+      ext_present: 'The extension is installed in this browser. Connect it in one click, nothing to copy.',
+      ext_absent_with_token: 'I couldn’t find the extension in this browser. If it’s in another one, generate a token and paste it into its settings. Generating another one invalidates the previous token.',
+      ext_absent: 'Install the extension and come back here to connect it in one click, or generate a token to paste into its settings.',
+      ext_connected: 'Extension connected. Go back to YouTube Music: your next songs already go to your account.',
+      ext_failed: 'I couldn’t reach the extension. Copy the token below and paste it into its settings.',
+      token_warn_strong: 'Copy it now.',
+      token_warn: ' This token won’t be shown again.',
+      token_label: 'Your token',
+      copy: 'Copy',
+      copied: 'Copied',
+      copy_selected: 'Selected, press Ctrl+C',
+      token_note: 'Paste it into the extension’s settings, together with the API URL: <code>https://hakkzimswrcgyieptykr.supabase.co/functions/v1/api</code>',
+      weekly_title: 'Weekly post on Bluesky',
+      weekly_off_text: 'Every Sunday at 8 PM Brasília time, we post to your Bluesky an image with your most-played artists of the week. Bluesky will ask for two permissions: create posts and upload images. Nothing else. You can turn it off whenever you like, here or in your Bluesky settings.',
+      weekly_turn_on: 'Turn on weekly post',
+      weekly_reconnect: 'Reconnect',
+      weekly_turn_off: 'Turn off',
+      weekly_needs_auth: 'The weekly post is on, but it needs a new authorization.',
+      weekly_on_text: 'On. The next post goes out on Sunday at 8 PM Brasília time if you listen to at least 5 songs that week.',
+      weekly_last: ' The last post was on {date}.',
+      weekly_warn_reauth: 'The Bluesky permission expired or was removed. Reconnect so the post goes out again.',
+      weekly_warn_failed: 'The last post didn’t go out. We’ll try again next Sunday.',
+      weekly_turned_off: 'Weekly post turned off. The Bluesky permission was revoked.',
+      account_title: 'Account',
+      logout: 'Sign out',
+      ask_delete: 'Delete my data',
+      confirm_title: 'Delete everything?',
+      confirm_body: 'This deletes your listening history and your account here, and can’t be undone. Posts already on your Bluesky stay there.',
+      cancel: 'Cancel',
+      delete_all: 'Delete everything',
+      deleted: 'Everything was deleted, and the permission to post on Bluesky was revoked. If the extension is still on, it will stop sending songs.',
+      logged_out: 'You signed out.',
+      err_handle_invalido: 'That doesn’t look like a valid handle. Use the format name.bsky.social.',
+      err_login_cancelado: 'You cancelled the sign-in on Bluesky.',
+      err_login_falhou: 'I couldn’t confirm your account. Please try again.',
+      err_login_indisponivel: 'Sign-in is unavailable right now. Try again in a few minutes.',
+      err_erro_interno: 'Something went wrong on our side. Please try again.',
+      err_sessao_expirada: 'Your session expired. Please sign in again.',
+      err_post_cancelado: 'You cancelled on Bluesky. The weekly post stays off.',
+      err_post_nao_autorizado: 'Bluesky didn’t grant both permissions (create posts and upload images), or a different account was authorized. The weekly post stays off.',
+      err_post_falhou: 'I couldn’t finish the authorization on Bluesky. Please try again.',
+      ok_post_ligado: 'Weekly post turned on. If you listen to at least 5 songs this week, the next post goes out on Sunday.',
+    },
+
+    pt: {
+      skip: 'Pular para o conteúdo',
+      mark_label: 'scrobble this, página inicial',
+      nav_how: 'Como funciona',
+      nav_privacy: 'Privacidade',
+      nav_home: 'Início',
+      nav_signin: 'Entrar',
+      nav_my_panel: 'Meu painel',
+      lang_switch_label: 'Switch to English',
+      footer_disclaimer: 'Projeto independente, sem vínculo com YouTube, Google ou Bluesky. Esses nomes pertencem aos seus donos.',
+
+      title_home: 'scrobble this: sua semana em música, no seu Bluesky',
+      pill: 'Em desenvolvimento, feito em aberto',
+      hero_title: 'Sua semana em música, no seu feed.',
+      hero_lead: 'Registra o que você ouve no YouTube Music e, todo domingo, publica no Bluesky uma montagem dos seus artistas mais ouvidos.',
+      cta_install: 'Ver como instalar',
+      cta_code: 'Código no GitHub',
+      hero_img_alt: 'Montagem dos cinco artistas mais ouvidos da semana, de 26 de novembro a 2 de dezembro. Sabotage, com 3 plays, ocupa o bloco grande à esquerda. Ao lado ficam Queens of the Stone Age, Yaadcore & Spirit Revolution, The Interrupters e The Rolling Stones, com 1 play cada.',
+      hero_caption: `Minha semana, <a href="${POST}">como saiu no Bluesky</a>. As capas pertencem aos seus donos.`,
+      how_title: 'Como funciona',
+      step1_title: 'Ouça como sempre',
+      step1_body: 'A extensão acompanha o player do YouTube Music e só registra o que você ouviu de verdade: metade da faixa, ou quatro minutos.',
+      step2_title: 'Cada música vira um registro',
+      step2_body: 'Artista, faixa, álbum, capa e horário. Nada além disso.',
+      step3_title: 'Domingo, um post',
+      step3_body: 'Às 20h de Brasília, o scrobble this soma a semana e publica no seu Bluesky uma imagem com os artistas mais ouvidos, o número 1 em destaque. Menos de 5 músicas na semana? Ele não posta. Você liga o post no painel e desliga quando quiser.',
+      privacy_title: 'O que fica guardado',
+      privacy_keep: 'Guardamos',
+      keep1: 'Artista, faixa, álbum, capa, duração e o horário em que você ouviu.',
+      keep2: 'O seu identificador do Bluesky, para publicar no lugar certo.',
+      keep3: 'Apenas o resumo criptográfico do seu token. O token em si fica só no seu navegador.',
+      privacy_never: 'Nunca guardamos',
+      never1: 'A senha da sua conta do Bluesky.',
+      never2: 'O que você ouve fora do YouTube Music.',
+      never3: 'Seu histórico de navegação.',
+      privacy_more: 'Ler a política de privacidade completa',
+      install_title: 'Instalar, por enquanto à mão',
+      install1: `Baixe o código no <a href="${REPO}">GitHub</a>.`,
+      install2: 'No Chrome, abra <code>chrome://extensions</code> e ative o modo do desenvolvedor.',
+      install3: 'Clique em <em>Carregar sem compactação</em> e escolha a pasta <code>packages/extension</code>.',
+      install4: 'Entre no painel com o seu Bluesky e clique em “Conectar extensão”. Se quiser o post de domingo, ligue o post semanal ali mesmo.',
+      install_note: 'A extensão ainda não está na Chrome Web Store, então a instalação é manual. O login pede só para o Bluesky confirmar quem você é.',
+      cta_signin: 'Entrar com Bluesky',
+      cta_open_panel: 'Abrir meu painel',
+
+      title_privacy: 'Política de privacidade · scrobble this',
+
+      title_panel: 'Painel · scrobble this',
+      loading: 'Carregando…',
+      loading_label: 'Carregando',
+      login_title: 'Entrar',
+      login_lead: 'Use a sua conta do Bluesky para ver o seu histórico e conectar a extensão.',
+      handle_label: 'Seu handle do Bluesky',
+      handle_placeholder: 'voce.bsky.social',
+      login_button: 'Entrar com Bluesky',
+      login_note: 'O Bluesky vai pedir só para confirmar quem você é. Não temos acesso para postar nem para ler nada da sua conta.',
+      hello: 'Olá,',
+      stats_one: '{n} música registrada.',
+      stats_many: '{n} músicas registradas.',
+      stats_last: ' A última foi em {date}.',
+      ext_title: 'Extensão',
+      connect_ext: 'Conectar extensão',
+      reconnect_ext: 'Conectar de novo',
+      make_token: 'Gerar token',
+      make_new_token: 'Gerar novo token',
+      make_token_manual: 'Gerar token para colar à mão',
+      ext_present_connected: 'A extensão deste navegador já está conectada. Conectar de novo gera uma conexão nova, e a anterior deixa de valer.',
+      ext_present: 'A extensão está instalada neste navegador. Conecte com um clique, sem copiar nada.',
+      ext_absent_with_token: 'Não encontrei a extensão neste navegador. Se ela estiver em outro, gere um token e cole nas opções dela. Gerar outro invalida o anterior.',
+      ext_absent: 'Instale a extensão e volte aqui para conectar com um clique, ou gere um token para colar nas opções dela.',
+      ext_connected: 'Extensão conectada. Pode voltar ao YouTube Music: as próximas músicas já vão para a sua conta.',
+      ext_failed: 'Não consegui falar com a extensão. Copie o token abaixo e cole nas opções dela.',
+      token_warn_strong: 'Copie agora.',
+      token_warn: ' Este token não aparece de novo.',
+      token_label: 'Seu token',
+      copy: 'Copiar',
+      copied: 'Copiado',
+      copy_selected: 'Selecionado, use Ctrl+C',
+      token_note: 'Cole na tela de configurações da extensão, junto com a URL da API: <code>https://hakkzimswrcgyieptykr.supabase.co/functions/v1/api</code>',
+      weekly_title: 'Post semanal no Bluesky',
+      weekly_off_text: 'Todo domingo, às 20h de Brasília, publicamos no seu Bluesky uma imagem com os seus artistas mais ouvidos da semana. Para isso o Bluesky vai pedir duas permissões: criar posts e enviar imagens. Nada além disso. Você desliga quando quiser, aqui ou nas configurações do Bluesky.',
+      weekly_turn_on: 'Ligar post semanal',
+      weekly_reconnect: 'Reconectar',
+      weekly_turn_off: 'Desligar',
+      weekly_needs_auth: 'O post semanal está ligado, mas precisa de uma nova autorização.',
+      weekly_on_text: 'Ligado. O próximo post sai no domingo, às 20h de Brasília, se você ouvir pelo menos 5 músicas na semana.',
+      weekly_last: ' O último post foi em {date}.',
+      weekly_warn_reauth: 'A permissão do Bluesky expirou ou foi retirada. Reconecte para o post voltar a sair.',
+      weekly_warn_failed: 'O último post não saiu. Vamos tentar de novo no próximo domingo.',
+      weekly_turned_off: 'Post semanal desligado. A permissão no Bluesky foi revogada.',
+      account_title: 'Conta',
+      logout: 'Sair',
+      ask_delete: 'Apagar meus dados',
+      confirm_title: 'Apagar tudo?',
+      confirm_body: 'Isso apaga o seu histórico de músicas e a sua conta aqui, e não dá para desfazer. Os posts que já foram para o seu Bluesky continuam lá.',
+      cancel: 'Cancelar',
+      delete_all: 'Apagar tudo',
+      deleted: 'Tudo foi apagado, e a permissão de postar no Bluesky foi revogada. Se a extensão ainda estiver ligada, ela vai parar de enviar músicas.',
+      logged_out: 'Você saiu.',
+      err_handle_invalido: 'Esse handle não parece válido. Use o formato fulano.bsky.social.',
+      err_login_cancelado: 'Você cancelou o login no Bluesky.',
+      err_login_falhou: 'Não consegui confirmar a sua conta. Tente de novo.',
+      err_login_indisponivel: 'O login está indisponível agora. Tente de novo em alguns minutos.',
+      err_erro_interno: 'Algo deu errado do nosso lado. Tente de novo.',
+      err_sessao_expirada: 'Sua sessão expirou. Entre de novo.',
+      err_post_cancelado: 'Você cancelou no Bluesky. O post semanal continua desligado.',
+      err_post_nao_autorizado: 'O Bluesky não concedeu as duas permissões (criar posts e enviar imagens), ou a conta autorizada era outra. O post semanal continua desligado.',
+      err_post_falhou: 'Não consegui concluir a autorização no Bluesky. Tente de novo.',
+      ok_post_ligado: 'Post semanal ligado. Se você ouvir pelo menos 5 músicas na semana, o próximo post sai no domingo.',
+    },
+  };
+
+  const LANG_KEY = 'scrobble.lang';
+  let saved = null;
+  try {
+    saved = localStorage.getItem(LANG_KEY);
+  } catch {
+    // armazenamento bloqueado: segue o idioma do navegador
+  }
+  const browserPt = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase().startsWith('pt');
+  const lang = saved === 'en' || saved === 'pt' ? saved : browserPt ? 'pt' : 'en';
+  const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
+
+  function t(key, vars = {}) {
+    let text = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
+    for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
+    return text;
+  }
+
+  function loggedIn() {
+    try {
+      return Boolean(sessionStorage.getItem('scrobble.session'));
+    } catch {
+      return false;
+    }
+  }
+
+  function apply(root = document) {
+    document.documentElement.lang = locale === 'pt-BR' ? 'pt-BR' : 'en';
+    for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+    for (const el of root.querySelectorAll('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml);
+    for (const el of root.querySelectorAll('[data-i18n-attr]')) {
+      for (const pair of el.dataset.i18nAttr.split(';')) {
+        const [attr, key] = pair.split(':');
+        el.setAttribute(attr.trim(), t(key.trim()));
+      }
+    }
+    for (const el of root.querySelectorAll('[data-lang]')) el.hidden = el.dataset.lang !== lang;
+    if (loggedIn()) for (const el of root.querySelectorAll('[data-auth-link]')) el.textContent = t(el.dataset.authLink);
+
+    const titleKey = document.querySelector('meta[name="i18n-title"]')?.content;
+    if (titleKey) document.title = t(titleKey);
+
+    for (const el of root.querySelectorAll('[data-lang-switch]')) {
+      el.textContent = lang === 'pt' ? 'EN' : 'PT';
+      el.setAttribute('aria-label', t('lang_switch_label'));
+      el.setAttribute('lang', lang === 'pt' ? 'en' : 'pt-BR');
+      el.onclick = (event) => {
+        event.preventDefault();
+        try {
+          localStorage.setItem(LANG_KEY, lang === 'pt' ? 'en' : 'pt');
+        } catch {
+          // sem armazenamento a escolha vale só para esta visita
+        }
+        window.location.reload();
+      };
+    }
+  }
+
+  window.I18N = { lang, locale, t, apply, STRINGS };
+  apply();
+})();

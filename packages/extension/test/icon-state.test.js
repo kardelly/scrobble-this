@@ -1,7 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { computeIconState, iconKey, DOT_COLORS, STALE_MS } from '../icon-state.js';
+import { computeIconState as computeRaw, iconKey, DOT_COLORS, STALE_MS } from '../icon-state.js';
+
+// Tradução igual à do Chrome (chrome.i18n.getMessage), lida dos arquivos reais de _locales.
+const loadMessages = (locale) => JSON.parse(readFileSync(new URL(`../_locales/${locale}/messages.json`, import.meta.url), 'utf8'));
+export function makeT(messages) {
+  return (key, subs = []) => {
+    const entry = messages[key];
+    if (!entry) return key;
+    return entry.message.replace(/\$([A-Za-z_]+)\$/g, (_, name) => {
+      const ph = entry.placeholders?.[name.toLowerCase()];
+      return ph ? String(subs[Number(ph.content.slice(1)) - 1] ?? '') : '';
+    });
+  };
+}
+const tPT = makeT(loadMessages('pt_BR'));
+const computeIconState = (input) => computeRaw(input, tPT);
 
 const NOW = 1_000_000;
 const playing = (over = {}) => ({ title: 'Long Slow Goodbye', played: 50, needed: 100, playing: true, scrobbled: false, updatedAt: NOW - 1000, ...over });
@@ -11,7 +26,7 @@ test('sem configuração: atenção, mesmo com música tocando', () => {
   const s = computeIconState({ configured: false, nowPlaying: playing(), now: NOW });
   assert.equal(s.kind, 'attention');
   assert.equal(s.dot, DOT_COLORS.attention);
-  assert.equal(s.title, 'Configure a extensão');
+  assert.equal(s.title, 'Conecte a extensão');
 });
 
 test('token inválido: atenção com dica de gerar outro no painel', () => {
@@ -123,4 +138,50 @@ test('o formato de token aceito é exatamente o que o servidor gera', async () =
   }
   assert.ok(API_URL.startsWith('https://hakkzimswrcgyieptykr.supabase.co/'));
   assert.ok(PANEL_URL.startsWith(SITE_ORIGIN));
+});
+
+
+// ---------- traduções ----------
+const LOCALES = ['en', 'pt_BR'];
+const messagesOf = Object.fromEntries(LOCALES.map((l) => [l, loadMessages(l)]));
+
+test('inglês e português têm exatamente as mesmas chaves e os mesmos marcadores', () => {
+  const [en, pt] = LOCALES.map((l) => messagesOf[l]);
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(pt).sort());
+  for (const key of Object.keys(en)) {
+    assert.deepEqual(Object.keys(en[key].placeholders ?? {}).sort(), Object.keys(pt[key].placeholders ?? {}).sort(), key);
+    for (const [locale, msgs] of Object.entries(messagesOf)) {
+      const used = [...msgs[key].message.matchAll(/\$([A-Za-z_]+)\$/g)].map((m) => m[1].toLowerCase()).sort();
+      assert.deepEqual(used, Object.keys(msgs[key].placeholders ?? {}).sort(), `${locale}:${key} usa marcador não declarado (ou declara sem usar)`);
+    }
+  }
+});
+
+test('toda chave usada no código existe nos dois idiomas', () => {
+  const files = ['popup.js', 'options.js', 'background.js', 'icon-state.js', 'popup.html', 'options.html', 'manifest.json'];
+  const used = new Set();
+  for (const f of files) {
+    const text = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    for (const re of [/\bt\('([A-Za-z0-9_]+)'/g, /getMessage\('([A-Za-z0-9_]+)'/g, /data-i18n(?:-placeholder)?="([A-Za-z0-9_]+)"/g, /name="i18n-title" content="([A-Za-z0-9_]+)"/g, /__MSG_([A-Za-z0-9_]+)__/g]) {
+      for (const m of text.matchAll(re)) used.add(m[1]);
+    }
+  }
+  assert.ok(used.size > 30, `poucas chaves encontradas (${used.size}): a busca pode estar quebrada`);
+  for (const key of used) for (const l of LOCALES) assert.ok(messagesOf[l][key], `${l} não tem "${key}"`);
+});
+
+test('nome e descrição cabem nos limites da loja nos dois idiomas', () => {
+  for (const l of LOCALES) {
+    assert.ok(messagesOf[l].extName.message.length <= 75, `${l}: nome longo`);
+    assert.ok(messagesOf[l].extDescription.message.length <= 132, `${l}: descrição com ${messagesOf[l].extDescription.message.length} caracteres`);
+  }
+  assert.equal(manifest().default_locale, 'en');
+});
+
+test('a dica do ícone sai em inglês para quem usa o navegador em inglês', () => {
+  const tEN = makeT(messagesOf.en);
+  const s = computeRaw({ configured: true, status: 'ok', queueLength: 0, nowPlaying: playing({ played: 64 }), now: NOW }, tEN);
+  assert.equal(s.title, 'Scrobbles in 0:36');
+  assert.equal(computeRaw({ configured: true, status: 'ok', queueLength: 3, now: NOW }, tEN).title, '3 songs in the queue');
+  assert.equal(computeRaw({ configured: true, status: 'ok', queueLength: 1, now: NOW }, tEN).title, '1 song in the queue');
 });

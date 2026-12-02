@@ -1,4 +1,5 @@
 const $ = (id) => document.getElementById(id);
+const t = globalThis.t; // de i18n.js
 
 function show(kind, text) {
   $('result').className = kind;
@@ -15,19 +16,19 @@ $('save').addEventListener('click', async () => {
   const apiUrl = typed || globalThis.SCROBBLER_CONFIG.API_URL;
   const token = $('token').value.trim();
 
-  if (!/^https:\/\//.test(apiUrl)) return show('err', 'A URL precisa começar com https://');
-  if (!token) return show('err', 'Informe o token.');
+  if (!/^https:\/\//.test(apiUrl)) return show('err', t('optionsErrHttps'));
+  if (!token) return show('err', t('optionsErrToken'));
 
   // URL em branco = endereço padrão (não grava, para acompanhar mudanças futuras).
   if (typed) await chrome.storage.local.set({ apiUrl: typed });
   else await chrome.storage.local.remove('apiUrl');
   await chrome.storage.local.set({ token, status: 'ok' });
 
-  show('', 'Testando…');
+  show('', t('optionsTesting'));
   try {
     const res = await fetch(`${apiUrl}/health`);
-    show(res.ok ? 'ok' : 'err', res.ok ? 'Salvo. API respondendo.' : `Salvo, mas a API respondeu ${res.status}.`);
+    show(res.ok ? 'ok' : 'err', res.ok ? t('optionsOk') : t('optionsBadStatus', [String(res.status)]));
   } catch {
-    show('err', 'Salvo, mas não consegui alcançar a API.');
+    show('err', t('optionsUnreachable'));
   }
 });

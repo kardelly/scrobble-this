@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "scrobble this",
-  "version": "0.2.0",
-  "description": "Registra o que você ouve no YouTube Music e, se você quiser, publica um resumo semanal no seu Bluesky.",
+  "name": "__MSG_extName__",
+  "version": "0.2.1",
+  "description": "__MSG_extDescription__",
   "permissions": [
     "storage",
     "alarms"
@@ -37,7 +37,7 @@
     }
   ],
   "action": {
-    "default_title": "scrobble this",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/idle-16.png",
@@ -54,5 +54,6 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "homepage_url": "https://kardelly.github.io/scrobble-this/"
+  "homepage_url": "https://kardelly.github.io/scrobble-this/",
+  "default_locale": "en"
 }
