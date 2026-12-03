@@ -221,6 +221,7 @@ p { margin: 0 0 1rem; }
 code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.88em; padding: 0.12em 0.4em; border-radius: 5px; background: var(--paper); border: 1px solid var(--line); }
 .note { max-width: 58ch; color: var(--muted); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; align-items: center; }
+.install .cta-row + .note { margin-top: 1.5rem; }
 .btn-solid { background: var(--cta-bg); color: var(--cta-ink); }
 
 footer { padding-block: 2.5rem 3.5rem; border-top: 1px solid var(--line); font-size: 0.9rem; color: var(--muted); }

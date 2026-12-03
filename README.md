@@ -6,9 +6,13 @@ Scrobbles the songs you play on **YouTube Music** (like Last.fm does) and, once 
 
 *Example with synthetic covers. The #1 artist gets the large tile; the rest sit around it.*
 
-**Website:** [kardelly.github.io/scrobble-this](https://kardelly.github.io/scrobble-this/) · **On Bluesky:** [@scrobblethis.bsky.social](https://bsky.app/profile/scrobblethis.bsky.social)
+**[Add to Chrome](https://chromewebstore.google.com/detail/scrobble-this/glkfedgppoabeakloedmemadfdlckpkc)** · **Website:** [kardelly.github.io/scrobble-this](https://kardelly.github.io/scrobble-this/) · **On Bluesky:** [@scrobblethis.bsky.social](https://bsky.app/profile/scrobblethis.bsky.social)
 
-> **Status: in development.** Capture, storage, Bluesky sign-in (identity only), the panel and the weekly post all work. The Chrome Web Store listing is under review; until then, install the extension by hand.
+## Install
+
+1. Add scrobble this from the [Chrome Web Store](https://chromewebstore.google.com/detail/scrobble-this/glkfedgppoabeakloedmemadfdlckpkc).
+2. Sign in to the [panel](https://kardelly.github.io/scrobble-this/painel.html) with your Bluesky account and click "Connect extension".
+3. Want the Sunday post? Turn on the weekly post in the panel too.
 
 ## How it works
 
@@ -39,7 +43,7 @@ YouTube Music ──► Chrome extension ──► API (Supabase Edge Function) 
 | `site` | Website, panel and privacy policy (GitHub Pages) |
 | `.github/workflows` | Sunday post and site deploy |
 
-## Getting started
+## Running it yourself
 
 Requirements: Node 22+, a Supabase account and a GitHub account.
 
@@ -49,7 +53,7 @@ npm test
 ```
 
 1. **Backend:** follow [SETUP.md](SETUP.md) to create the tables and deploy the functions.
-2. **Extension:** in `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and pick `packages/extension`. Then sign in to the panel with Bluesky and click "Connect extension".
+2. **Extension from source:** in `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and pick `packages/extension`. Then sign in to the panel with Bluesky and click "Connect extension".
 3. **See the example collage:** `npm run sample` writes it to `out/`.
 
 ## Weekly post

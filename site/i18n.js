@@ -9,6 +9,7 @@
 //   <meta name="i18n-title" content="chave"> -> título da página
 (() => {
   const REPO = 'https://github.com/kardelly/scrobble-this';
+  const STORE = 'https://chromewebstore.google.com/detail/scrobble-this/glkfedgppoabeakloedmemadfdlckpkc';
   const POST = 'https://bsky.app/profile/kardelly.bsky.social/post/3n3oxck2glt2o';
 
   const STRINGS = {
@@ -26,10 +27,10 @@
 
       // landing
       title_home: 'scrobble this: your week in music, on your Bluesky',
-      pill: 'In development, built in the open',
+      pill: 'Free and open source',
       hero_title: 'Your week in music, on your feed.',
       hero_lead: 'Scrobbles what you play on YouTube Music and, every Sunday, posts to Bluesky a collage of your most-played artists.',
-      cta_install: 'See how to install',
+      cta_install: 'Add to Chrome',
       cta_code: 'Code on GitHub',
       hero_img_alt: 'A collage of the five most-played artists of the week, November 26 to December 2. Sabotage, with 3 plays, takes the large tile on the left. Next to it are Queens of the Stone Age, Yaadcore & Spirit Revolution, The Interrupters and The Rolling Stones, with 1 play each.',
       hero_caption: `My week, <a href="${POST}">as it appeared on Bluesky</a>. Covers belong to their owners.`,
@@ -56,12 +57,11 @@
       never2: 'What you listen to outside YouTube Music.',
       never3: 'Your browsing history.',
       privacy_more: 'Read the full privacy policy',
-      install_title: 'Install, by hand for now',
-      install1: `Download the code from <a href="${REPO}">GitHub</a>.`,
-      install2: 'In Chrome, open <code>chrome://extensions</code> and turn on developer mode.',
-      install3: 'Click <em>Load unpacked</em> and pick the <code>packages/extension</code> folder.',
-      install4: 'Sign in to the panel with your Bluesky account and click “Connect extension”. If you want the Sunday post, turn on the weekly post there too.',
-      install_note: 'The Chrome Web Store listing isn’t ready yet, so installing is manual. Signing in only asks Bluesky to confirm who you are.',
+      install_title: 'Install in two minutes',
+      install1: `Add scrobble this to Chrome from the <a href="${STORE}">Chrome Web Store</a>.`,
+      install2: 'Sign in to the panel with your Bluesky account and click “Connect extension”.',
+      install3: 'Want the Sunday post? Turn on the weekly post in the panel too.',
+      install_note: `Signing in only asks Bluesky to confirm who you are. Prefer to read the code first? It’s all on <a href="${REPO}">GitHub</a>, under the MIT license.`,
       cta_signin: 'Sign in with Bluesky',
       cta_open_panel: 'Open my panel',
 
@@ -153,10 +153,10 @@
       footer_disclaimer: 'Projeto independente, sem vínculo com YouTube, Google ou Bluesky. Esses nomes pertencem aos seus donos.',
 
       title_home: 'scrobble this: sua semana em música, no seu Bluesky',
-      pill: 'Em desenvolvimento, feito em aberto',
+      pill: 'Grátis e de código aberto',
       hero_title: 'Sua semana em música, no seu feed.',
       hero_lead: 'Registra o que você ouve no YouTube Music e, todo domingo, publica no Bluesky uma montagem dos seus artistas mais ouvidos.',
-      cta_install: 'Ver como instalar',
+      cta_install: 'Adicionar ao Chrome',
       cta_code: 'Código no GitHub',
       hero_img_alt: 'Montagem dos cinco artistas mais ouvidos da semana, de 26 de novembro a 2 de dezembro. Sabotage, com 3 plays, ocupa o bloco grande à esquerda. Ao lado ficam Queens of the Stone Age, Yaadcore & Spirit Revolution, The Interrupters e The Rolling Stones, com 1 play cada.',
       hero_caption: `Minha semana, <a href="${POST}">como saiu no Bluesky</a>. As capas pertencem aos seus donos.`,
@@ -183,12 +183,11 @@
       never2: 'O que você ouve fora do YouTube Music.',
       never3: 'Seu histórico de navegação.',
       privacy_more: 'Ler a política de privacidade completa',
-      install_title: 'Instalar, por enquanto à mão',
-      install1: `Baixe o código no <a href="${REPO}">GitHub</a>.`,
-      install2: 'No Chrome, abra <code>chrome://extensions</code> e ative o modo do desenvolvedor.',
-      install3: 'Clique em <em>Carregar sem compactação</em> e escolha a pasta <code>packages/extension</code>.',
-      install4: 'Entre no painel com o seu Bluesky e clique em “Conectar extensão”. Se quiser o post de domingo, ligue o post semanal ali mesmo.',
-      install_note: 'A extensão ainda não está na Chrome Web Store, então a instalação é manual. O login pede só para o Bluesky confirmar quem você é.',
+      install_title: 'Instale em dois minutos',
+      install1: `Adicione o scrobble this ao Chrome pela <a href="${STORE}">Chrome Web Store</a>.`,
+      install2: 'Entre no painel com o seu Bluesky e clique em “Conectar extensão”.',
+      install3: 'Quer o post de domingo? Ligue o post semanal no painel também.',
+      install_note: `O login pede só para o Bluesky confirmar quem você é. Prefere ler o código antes? Está tudo no <a href="${REPO}">GitHub</a>, sob a licença MIT.`,
       cta_signin: 'Entrar com Bluesky',
       cta_open_panel: 'Abrir meu painel',
 
