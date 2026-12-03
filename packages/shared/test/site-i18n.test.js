@@ -102,3 +102,11 @@ test('o HTML vem em inglês por padrão (quem não roda JavaScript também enten
   }
   assert.match(read('privacidade.html'), /data-lang="pt"[^>]*hidden/, 'o bloco em português começa escondido');
 });
+
+// O painel quebrou uma vez porque uma variável chamada "history" escondia o window.history,
+// e o login deixou de guardar a sessão. Nomes de objetos do navegador ficam proibidos.
+test('o painel não declara variáveis com nomes de objetos do navegador', () => {
+  const source = readFileSync(new URL('../../../site/painel.js', import.meta.url), 'utf8');
+  const shadowed = [...source.matchAll(/\b(?:const|let|var|function)\s+(history|location|navigator|document|window|name|status|open|close|top|parent|self|screen|origin|length)\b/g)].map((m) => m[1]);
+  assert.deepEqual(shadowed, []);
+});

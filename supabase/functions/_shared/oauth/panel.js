@@ -1,4 +1,4 @@
-const SESSION_TTL_MS = 12 * 60 * 60_000;
+const SESSION_TTL_MS = 30 * 24 * 60 * 60_000; // 30 dias
 
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));

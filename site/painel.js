@@ -27,10 +27,22 @@
     el.hidden = !text;
   }
 
+  // Guardada no localStorage: vale em todas as abas e depois de fechar o navegador, até o
+  // servidor expirar (30 dias) ou a pessoa sair. Sessões antigas do sessionStorage migram.
   const session = {
-    get: () => sessionStorage.getItem(KEY),
-    set: (token) => sessionStorage.setItem(KEY, token),
-    clear: () => sessionStorage.removeItem(KEY),
+    get: () => {
+      const legacy = sessionStorage.getItem(KEY);
+      if (legacy) {
+        localStorage.setItem(KEY, legacy);
+        sessionStorage.removeItem(KEY);
+      }
+      return localStorage.getItem(KEY);
+    },
+    set: (token) => localStorage.setItem(KEY, token),
+    clear: () => {
+      localStorage.removeItem(KEY);
+      sessionStorage.removeItem(KEY);
+    },
   };
 
   async function api(path, { method = 'GET', body } = {}) {
@@ -198,21 +210,21 @@
   $('connect-ext').addEventListener('click', async (event) => {
     const button = event.currentTarget;
     button.disabled = true;
-    const status = $('ext-status');
-    status.hidden = true;
+    const extStatus = $('ext-extStatus');
+    extStatus.hidden = true;
     try {
       const { token } = await api('/me/token', { method: 'POST' });
       if (await sendToExtension(token)) {
         extension.connected = true;
-        status.textContent = t('ext_connected');
-        status.hidden = false;
+        extStatus.textContent = t('ext_connected');
+        extStatus.hidden = false;
         $('token-box').hidden = true;
       } else {
         // A extensão não respondeu: o token já foi gerado, então mostra para colar à mão.
         $('token-value').textContent = token;
         $('token-box').hidden = false;
-        status.textContent = t('ext_failed');
-        status.hidden = false;
+        extStatus.textContent = t('ext_failed');
+        extStatus.hidden = false;
       }
       render(await api('/me'));
     } catch (error) {
@@ -223,7 +235,7 @@
   });
 
   // ---------- histórico ----------
-  const history = { next: null, lastDay: null, list: null, loading: false };
+  const feed = { next: null, lastDay: null, list: null, loading: false };
 
   const dayKey = (date) => date.toLocaleDateString('en-CA'); // AAAA-MM-DD no fuso de quem vê
   function dayLabel(date) {
@@ -275,32 +287,32 @@
     const container = $('history-list');
     for (const item of items) {
       const when = new Date(item.played_at);
-      if (dayKey(when) !== history.lastDay) {
-        history.lastDay = dayKey(when);
+      if (dayKey(when) !== feed.lastDay) {
+        feed.lastDay = dayKey(when);
         const heading = document.createElement('h3');
         heading.className = 'day';
         heading.textContent = dayLabel(when);
-        history.list = document.createElement('ol');
-        history.list.className = 'plays';
-        container.append(heading, history.list);
+        feed.list = document.createElement('ol');
+        feed.list.className = 'plays';
+        container.append(heading, feed.list);
       }
-      history.list.append(playRow(item));
+      feed.list.append(playRow(item));
     }
   }
 
   async function loadHistory({ reset = false } = {}) {
-    if (history.loading) return;
-    history.loading = true;
+    if (feed.loading) return;
+    feed.loading = true;
     const more = $('history-more');
     more.disabled = true;
     $('history-error').hidden = true;
     try {
-      if (reset) Object.assign(history, { next: null, lastDay: null, list: null });
-      const query = !reset && history.next ? `?before=${encodeURIComponent(history.next)}` : '';
+      if (reset) Object.assign(feed, { next: null, lastDay: null, list: null });
+      const query = !reset && feed.next ? `?before=${encodeURIComponent(feed.next)}` : '';
       const page = await api(`/me/scrobbles${query}`);
       if (reset) $('history-list').replaceChildren();
       appendPlays(page.items);
-      history.next = page.next;
+      feed.next = page.next;
       $('history-empty').hidden = !(reset && page.items.length === 0);
       more.hidden = !page.next;
     } catch (error) {
@@ -308,7 +320,7 @@
       $('history-error').textContent = t('history_error');
       $('history-error').hidden = false;
     } finally {
-      history.loading = false;
+      feed.loading = false;
       more.disabled = false;
     }
   }
@@ -452,7 +464,7 @@
     const error = params.get('erro');
     const ok = params.get('ok');
     if (fromHash || error || ok || window.location.hash) {
-      history.replaceState(null, '', window.location.pathname);
+      window.history.replaceState(null, '', window.location.pathname);
     }
 
     if (fromHash) session.set(fromHash[1]);

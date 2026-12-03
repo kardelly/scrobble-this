@@ -297,7 +297,7 @@
 
   function loggedIn() {
     try {
-      return Boolean(sessionStorage.getItem('scrobble.session'));
+      return Boolean(localStorage.getItem('scrobble.session') || sessionStorage.getItem('scrobble.session'));
     } catch {
       return false;
     }

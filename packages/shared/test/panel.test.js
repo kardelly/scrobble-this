@@ -78,7 +78,7 @@ test('login cria o usuário e uma sessão, e volta ao painel com o token no frag
   const [hash, session] = [...ctx.db.sessions.entries()][0];
   assert.equal(hash, sha(token), 'o banco guarda o hash');
   assert.notEqual(hash, token);
-  assert.equal(Date.parse(session.expires_at) - ctx.clock.now, 12 * 60 * 60_000);
+  assert.equal(Date.parse(session.expires_at) - ctx.clock.now, 30 * 24 * 60 * 60_000, 'sessão dura 30 dias');
   assert.equal(ctx.db.calls.purge, 1, 'limpa sessões vencidas');
   assert.equal([...ctx.db.users.values()][0].handle, 'fulano.bsky.social');
 });
@@ -113,7 +113,7 @@ test('sem sessão, com sessão errada ou vencida: 401', async () => {
   const { token } = await login(ctx);
   assert.equal((await call(ctx, 'GET', '/me')).status, 401);
   assert.equal((await call(ctx, 'GET', '/me', { token: 'ps_invalido' })).status, 401);
-  ctx.clock.now += 12 * 60 * 60_000 + 1;
+  ctx.clock.now += 30 * 24 * 60 * 60_000 + 1;
   const expired = await call(ctx, 'GET', '/me', { token });
   assert.equal(expired.status, 401);
   assert.deepEqual(await expired.json(), { ok: false, error: 'sessao_invalida' });
