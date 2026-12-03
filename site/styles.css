@@ -302,10 +302,6 @@ footer p { max-width: 62ch; margin: 1rem 0 0; }
 .sample-list { margin: 0; }
 .sample-list .day:first-child { margin-top: 0; }
 .sample-list figcaption { margin-top: 0.9rem; font-size: 0.875rem; color: var(--muted); }
-.play .cover.c1 { background: linear-gradient(135deg, #ff8a3d, #8a3fb5); }
-.play .cover.c2 { background: linear-gradient(135deg, #3f1a6b, #c56bd6); }
-.play .cover.c3 { background: linear-gradient(135deg, #1f6f78, #9ad1c4); }
-.play .cover.c4 { background: linear-gradient(135deg, #b3261e, #ffc27a); }
 @media (max-width: 860px) { .sample-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* histórico de scrobbles */
