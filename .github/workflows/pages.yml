@@ -26,6 +26,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # O Pages deixa o navegador guardar cada arquivo por 10 min. Um endereço novo a cada
+      # deploy (?v=commit) faz o navegador buscar o CSS e o JS atuais na hora.
+      - name: Versionar CSS e JS
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i -E "s/(href=\"styles\.css|src=\"(i18n|painel)\.js)\"/\1?v=${v}\"/g" site/*.html
+          grep -c "?v=${v}" site/*.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
