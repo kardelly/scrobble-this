@@ -64,8 +64,10 @@ export function createPanel({
     });
   }
 
-  const ROUTES = new Set(['/me', '/me/token', '/logout', '/me/weekly/connect', '/me/weekly/disconnect', '/me/weekly/lang']);
+  const ROUTES = new Set(['/me', '/me/scrobbles', '/me/token', '/logout', '/me/weekly/connect', '/me/weekly/disconnect', '/me/weekly/lang']);
   const POST_LANGS = new Set(['en', 'pt']);
+  const DEFAULT_PAGE = 50;
+  const MAX_PAGE = 100;
 
   async function readJson(request) {
     try {
@@ -109,6 +111,19 @@ export function createPanel({
           last_scrobble_at: stats.last,
           weekly: { available: Boolean(startConnect), ...weekly },
         });
+      }
+
+      if (route === '/me/scrobbles' && request.method === 'GET') {
+        // Histórico em páginas: "before" é o played_at do último item já mostrado.
+        const params = new URL(request.url).searchParams;
+        const before = params.get('before');
+        if (before !== null && !Number.isFinite(Date.parse(before))) return reply(request, { ok: false, error: 'data_invalida' }, 400);
+        const asked = Number.parseInt(params.get('limit') ?? '', 10);
+        const limit = Number.isFinite(asked) && asked > 0 ? Math.min(asked, MAX_PAGE) : DEFAULT_PAGE;
+        // Pede um a mais só para saber se existe outra página.
+        const rows = await db.listScrobbles(user.id, { before: before && new Date(before).toISOString(), limit: limit + 1 });
+        const items = rows.slice(0, limit);
+        return reply(request, { ok: true, items, next: rows.length > limit ? items.at(-1).played_at : null });
       }
 
       if (route === '/me' && request.method === 'DELETE') {

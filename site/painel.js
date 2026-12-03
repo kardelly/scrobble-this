@@ -222,12 +222,107 @@
     }
   });
 
+  // ---------- histórico ----------
+  const history = { next: null, lastDay: null, list: null, loading: false };
+
+  const dayKey = (date) => date.toLocaleDateString('en-CA'); // AAAA-MM-DD no fuso de quem vê
+  function dayLabel(date) {
+    const today = new Date();
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    if (dayKey(date) === dayKey(today)) return t('history_today');
+    if (dayKey(date) === dayKey(yesterday)) return t('history_yesterday');
+    const sameYear = date.getFullYear() === today.getFullYear();
+    return date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) });
+  }
+
+  // Tudo entra como texto (textContent), nunca como HTML: os nomes vêm do YouTube Music.
+  function playRow(item) {
+    const li = document.createElement('li');
+    li.className = 'play';
+    if (item.cover_url) {
+      const img = document.createElement('img');
+      img.className = 'cover';
+      img.src = item.cover_url; // o servidor só aceita https
+      img.alt = '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.width = 44;
+      img.height = 44;
+      li.append(img);
+    } else {
+      const blank = document.createElement('span');
+      blank.className = 'cover';
+      li.append(blank);
+    }
+    const what = document.createElement('div');
+    what.className = 'what';
+    const track = document.createElement('span');
+    track.className = 'track';
+    track.textContent = item.track;
+    const by = document.createElement('span');
+    by.className = 'by';
+    by.textContent = item.album ? `${item.artist} · ${item.album}` : item.artist;
+    what.append(track, by);
+    const time = document.createElement('time');
+    const when = new Date(item.played_at);
+    time.dateTime = item.played_at;
+    time.textContent = when.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+    li.append(what, time);
+    return li;
+  }
+
+  function appendPlays(items) {
+    const container = $('history-list');
+    for (const item of items) {
+      const when = new Date(item.played_at);
+      if (dayKey(when) !== history.lastDay) {
+        history.lastDay = dayKey(when);
+        const heading = document.createElement('h3');
+        heading.className = 'day';
+        heading.textContent = dayLabel(when);
+        history.list = document.createElement('ol');
+        history.list.className = 'plays';
+        container.append(heading, history.list);
+      }
+      history.list.append(playRow(item));
+    }
+  }
+
+  async function loadHistory({ reset = false } = {}) {
+    if (history.loading) return;
+    history.loading = true;
+    const more = $('history-more');
+    more.disabled = true;
+    $('history-error').hidden = true;
+    try {
+      if (reset) Object.assign(history, { next: null, lastDay: null, list: null });
+      const query = !reset && history.next ? `?before=${encodeURIComponent(history.next)}` : '';
+      const page = await api(`/me/scrobbles${query}`);
+      if (reset) $('history-list').replaceChildren();
+      appendPlays(page.items);
+      history.next = page.next;
+      $('history-empty').hidden = !(reset && page.items.length === 0);
+      more.hidden = !page.next;
+    } catch (error) {
+      if (error.code === 'sessao_expirada') return handleFailure(error);
+      $('history-error').textContent = t('history_error');
+      $('history-error').hidden = false;
+    } finally {
+      history.loading = false;
+      more.disabled = false;
+    }
+  }
+
+  $('history-more').addEventListener('click', () => loadHistory());
+
   async function loadPanel() {
     try {
       render(await api('/me'));
     } catch (error) {
       showLogin(errorText(error.code ?? 'erro_interno'));
+      return;
     }
+    loadHistory({ reset: true });
   }
 
   $('make-token').addEventListener('click', async (event) => {

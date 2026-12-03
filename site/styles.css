@@ -282,6 +282,27 @@ footer p { max-width: 62ch; margin: 1rem 0 0; }
 .handle-ghost .typed { color: transparent; }
 .handle-ghost .suffix, .handle-field input::placeholder { color: var(--muted); opacity: 0.75; }
 .handle-field .hint { margin-top: 0.55rem; font-size: 0.9rem; }
+
+/* histórico de scrobbles */
+.history { margin-top: clamp(3rem, 7vw, 4.5rem); }
+.history > h2 { margin-top: 0; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2rem); }
+.day {
+  margin: 2rem 0 0; padding-bottom: 0.55rem; border-bottom: 1px solid var(--line);
+  font-size: 0.95rem; font-weight: 700; letter-spacing: 0; color: var(--accent);
+}
+.day::first-letter { text-transform: uppercase; }
+.plays { list-style: none; margin: 0; padding: 0; }
+.play {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 0.9rem; align-items: center;
+  padding-block: 0.6rem; border-bottom: 1px solid var(--line);
+}
+.play .cover { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; background: var(--line); display: block; }
+.play .what { display: grid; min-width: 0; }
+.play .track, .play .by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.play .track { font-weight: 600; }
+.play .by { color: var(--muted); font-size: 0.92rem; }
+.play time { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+#history-more { margin-top: 1.5rem; }
 .field-error { margin: -0.25rem 0 1rem; color: var(--danger); font-size: 0.95rem; }
 .notice { margin: 0 0 1.5rem; padding: 0.9rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
 .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }

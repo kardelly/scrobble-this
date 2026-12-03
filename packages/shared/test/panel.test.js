@@ -33,6 +33,12 @@ function fakeDb() {
     getWeekly: async () => ({ enabled: false, connected: false, error: null, last_posted_at: null }),
     setWeekly: async () => {},
     deleteSessionByDid: async () => {},
+    listCalls: [],
+    scrobbleRows: [],
+    async listScrobbles(userId, opts) {
+      this.listCalls.push({ userId, ...opts });
+      return this.scrobbleRows.slice(0, opts.limit);
+    },
   };
 }
 
@@ -58,7 +64,7 @@ const call = (ctx, method, route, { token, origin = 'https://kardelly.github.io'
       headers: { ...(token ? { authorization: `Bearer ${token}` } : {}), ...(origin ? { origin } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     }),
-    route,
+    route.split('?')[0], // o roteador passa só o caminho; a query fica na URL da requisição
   );
 
 test('login cria o usuário e uma sessão, e volta ao painel com o token no fragmento', async () => {
@@ -206,6 +212,57 @@ test('erro do banco vira 500 genérico, sem vazar detalhe', async () => {
   const text = await res.text();
   assert.ok(!text.includes('segredo'));
   assert.deepEqual(JSON.parse(text), { ok: false, error: 'erro_interno' });
+});
+
+// ---------- histórico de scrobbles ----------
+const row = (min) => ({ artist: `A${min}`, track: `T${min}`, album: null, cover_url: null, played_at: new Date(Date.UTC(2026, 11, 2, 12, 60 - min)).toISOString() });
+
+test('GET /me/scrobbles devolve os mais recentes da própria conta e o cursor da próxima página', async () => {
+  const ctx = setup();
+  const { token } = await login(ctx);
+  ctx.db.scrobbleRows = [row(1), row(2), row(3)];
+  const res = await call(ctx, 'GET', '/me/scrobbles?limit=2', { token });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.items.map((s) => s.track), ['T1', 'T2']);
+  assert.equal(body.next, row(2).played_at, 'a próxima página começa antes do último item mostrado');
+  assert.deepEqual(ctx.db.listCalls[0], { userId: 'u1', before: null, limit: 3 }, 'pede um a mais para saber se há outra página');
+});
+
+test('GET /me/scrobbles: última página vem sem cursor, e "before" é repassado', async () => {
+  const ctx = setup();
+  const { token } = await login(ctx);
+  ctx.db.scrobbleRows = [row(5)];
+  const before = '2026-12-02T12:00:00.000Z';
+  const body = await (await call(ctx, 'GET', `/me/scrobbles?before=${encodeURIComponent(before)}`, { token })).json();
+  assert.equal(body.next, null);
+  assert.deepEqual(ctx.db.listCalls[0], { userId: 'u1', before, limit: 51 }, 'padrão: 50 por página');
+});
+
+test('GET /me/scrobbles valida os parâmetros', async () => {
+  const ctx = setup();
+  const { token } = await login(ctx);
+  const bad = await call(ctx, 'GET', '/me/scrobbles?before=ontem', { token });
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).error, 'data_invalida');
+  await call(ctx, 'GET', '/me/scrobbles?limit=9999', { token });
+  await call(ctx, 'GET', '/me/scrobbles?limit=abc', { token });
+  assert.deepEqual(ctx.db.listCalls.map((c) => c.limit), [101, 51], 'limite máximo 100; inválido vira o padrão');
+});
+
+test('GET /me/scrobbles exige sessão', async () => {
+  const ctx = setup();
+  assert.equal((await call(ctx, 'GET', '/me/scrobbles')).status, 401);
+});
+
+test('listScrobbles: só da pessoa, mais recentes primeiro, com corte por data', async () => {
+  const rec = restRecorder();
+  const db = dbWith(rec);
+  await db.listScrobbles('u 1', { before: '2026-12-02T12:00:00.000Z', limit: 51 });
+  await db.listScrobbles('u1', { before: null, limit: 51 });
+  const [a, b] = rec.calls.map((c) => c.url);
+  assert.match(a, /scrobbles\?user_id=eq\.u%201&select=artist,track,album,cover_url,played_at&order=played_at\.desc&limit=51&played_at=lt\.2026-12-02T12%3A00%3A00\.000Z/);
+  assert.ok(!b.includes('played_at=lt'));
 });
 
 // ---------- camada de dados (formato das chamadas REST) ----------

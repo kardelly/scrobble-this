@@ -94,6 +94,15 @@ export function createUserDb({ supabaseUrl, serviceKey, fetchImpl = fetch }) {
       return { total: Number.isFinite(total) ? total : list.length, last: list[0]?.played_at ?? null };
     },
 
+    /** Scrobbles da pessoa, do mais recente para o mais antigo, opcionalmente antes de uma data. */
+    async listScrobbles(userId, { before = null, limit }) {
+      const cut = before ? `&played_at=lt.${enc(before)}` : '';
+      return rows(
+        call(`scrobbles?user_id=eq.${enc(userId)}&select=artist,track,album,cover_url,played_at&order=played_at.desc&limit=${limit}${cut}`),
+        'scrobbles listar',
+      );
+    },
+
     // ---------- sessões do Bluesky (conteúdo já cifrado) ----------
     async getSession(did) {
       const [row] = await rows(call(`oauth_sessions?did=eq.${enc(did)}&select=value,scope&limit=1`), 'sessão bluesky ler');
