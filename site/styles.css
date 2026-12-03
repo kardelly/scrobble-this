@@ -282,6 +282,16 @@ footer p { max-width: 62ch; margin: 1rem 0 0; }
 .handle-ghost .typed { color: transparent; }
 .handle-ghost .suffix, .handle-field input::placeholder { color: var(--muted); opacity: 0.75; }
 .handle-field .hint { margin-top: 0.55rem; font-size: 0.9rem; }
+#login-button { display: inline-flex; align-items: center; gap: 0.6rem; }
+#login-button:disabled { cursor: progress; opacity: 0.85; transform: none; }
+.spinner {
+  width: 1em; height: 1em; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+.spinner[hidden] { display: none; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
 
 /* histórico de scrobbles */
 .history { margin-top: clamp(3rem, 7vw, 4.5rem); }

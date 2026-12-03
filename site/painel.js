@@ -101,7 +101,22 @@
       return;
     }
     error.hidden = true;
+    setLoginLoading(true);
     window.location.href = `${API}/login?handle=${encodeURIComponent(handle)}`;
+  });
+
+  // O Bluesky leva alguns segundos para responder: mostra que algo está acontecendo.
+  function setLoginLoading(on) {
+    const button = $('login-button');
+    button.disabled = on;
+    button.setAttribute('aria-busy', String(on));
+    button.querySelector('.spinner').hidden = !on;
+    $('login-label').textContent = t(on ? 'login_loading' : 'login_button');
+    $('handle').readOnly = on;
+  }
+  // Voltar do Bluesky pelo botão "voltar" reaproveita a página da memória: destrava o botão.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) setLoginLoading(false);
   });
 
   // ---------- painel ----------
