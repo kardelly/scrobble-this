@@ -56,7 +56,7 @@
 
       <h2>What is not kept</h2>
       <ul>
-        <li>Your Bluesky account password. Sign-in uses Bluesky’s official authorization and only asks to confirm who you are; no token is kept from that sign-in. Only if you turn on the weekly post do we keep an authorization to post, as described above.</li>
+        <li>Your Bluesky account password. Sign-in uses Bluesky’s official authorization and only asks to confirm who you are; no token is kept from that sign-in. Only if you turn on the weekly post or sending to Teal.fm do we keep an authorization from Bluesky, as described above.</li>
         <li>What you listen to or visit outside YouTube Music.</li>
         <li>Browsing history.</li>
       </ul>
@@ -65,13 +65,14 @@
       <ul>
         <li>Showing your listening history.</li>
         <li>Building the weekly recap and, only if you turn it on, posting it to your Bluesky.</li>
+        <li>Only if you turn it on, sending each song to your Bluesky account as a Teal.fm play.</li>
       </ul>
       <p>The weekly post is only published if you turn it on in the panel. It uses just two permissions, creating posts and uploading images, and publishes at most one post per week. You can turn it off at any time, in the panel or in your Bluesky settings, and that revokes the permission.</p>
       <p>Sending to Teal.fm is also off until you turn it on. It uses a single permission, creating Teal plays, and sends only songs scrobbled after you turn it on: track, artist, album, length and the time you played it. These records live in your Bluesky account and are public, like your posts; teal.fm and other apps can read them. Turning it off stops new songs from being sent. Songs already sent stay in your Bluesky account, and only you can delete them there. If the weekly post is still on, the permission stays until you turn that off too.</p>
       <p>The data is not sold and is not used for advertising.</p>
 
       <h2>Where the data lives</h2>
-      <p>The database is hosted on Supabase and the weekly job runs on GitHub Actions. These are third-party services, with servers outside Brazil. When you turn on the weekly post, the text and image are sent to Bluesky and become public on your account. When you turn on sending to Teal.fm, each song is sent to your Bluesky account and becomes public there.</p>
+      <p>The database is hosted on Supabase, and the weekly job and the Teal.fm job run on GitHub Actions. These are third-party services, with servers outside Brazil. When you turn on the weekly post, the text and image are sent to Bluesky and become public on your account. When you turn on sending to Teal.fm, each song is sent to your Bluesky account and becomes public there.</p>
 
       <h2>For how long</h2>
       <p>The data is kept until you ask for it to be deleted. There is no automatic expiration.</p>
@@ -82,7 +83,7 @@
       <h2>Security</h2>
       <ul>
         <li>The token is stored in the database only as a hash.</li>
-        <li>The authorization to post is stored encrypted (AES-256), and the encryption key is kept outside the database.</li>
+        <li>The Bluesky authorization (for the weekly post and Teal.fm) is stored encrypted (AES-256), and the encryption key is kept outside the database.</li>
         <li>The keys to the database and to Bluesky are kept in the service’s secrets, outside the open-source code.</li>
         <li>The project’s code is public and can be audited on <a href="https://github.com/kardelly/scrobble-this">GitHub</a>.</li>
       </ul>
@@ -113,7 +114,7 @@
 
       <h2>O que não é guardado</h2>
       <ul>
-        <li>A senha da sua conta do Bluesky. O login usa a autorização oficial do Bluesky e pede só para confirmar quem você é, e nesse login nenhum token fica guardado. Só se você ligar o post semanal guardamos uma autorização para postar, como descrito acima.</li>
+        <li>A senha da sua conta do Bluesky. O login usa a autorização oficial do Bluesky e pede só para confirmar quem você é, e nesse login nenhum token fica guardado. Só se você ligar o post semanal ou o envio ao Teal.fm guardamos uma autorização do Bluesky, como descrito acima.</li>
         <li>O que você ouve ou acessa fora do YouTube Music.</li>
         <li>Histórico de navegação.</li>
       </ul>
@@ -122,13 +123,14 @@
       <ul>
         <li>Mostrar o seu histórico de escuta.</li>
         <li>Montar o resumo semanal e, só se você ativar, publicá-lo no seu Bluesky.</li>
+        <li>Só se você ativar, enviar cada música à sua conta do Bluesky como registro do Teal.fm.</li>
       </ul>
       <p>O post semanal só é publicado se você ligar no painel. Ele usa apenas duas permissões, criar posts e enviar imagens, e publica no máximo um post por semana. Você pode desligar quando quiser, no painel ou nas configurações do Bluesky, e isso revoga a permissão.</p>
       <p>O envio ao Teal.fm também fica desligado até você ligar. Ele usa uma só permissão, criar registros de músicas do Teal, e envia só as músicas registradas depois que você ligou: faixa, artista, álbum, duração e a hora em que você ouviu. Esses registros ficam na sua conta do Bluesky e são públicos, como os seus posts; o teal.fm e outros apps podem lê-los. Desligar faz as músicas novas pararem de ir. As que já foram continuam na sua conta do Bluesky, e só você pode apagá-las por lá. Se o post semanal continuar ligado, a permissão fica até você desligar ele também.</p>
       <p>Os dados não são vendidos e não são usados para publicidade.</p>
 
       <h2>Onde os dados ficam</h2>
-      <p>O banco de dados fica no Supabase e a rotina semanal roda no GitHub Actions. São serviços de terceiros, com servidores fora do Brasil. Quando você ativa o post semanal, o texto e a imagem são enviados ao Bluesky e passam a ser públicos na sua conta. Quando você ativa o envio ao Teal.fm, cada música é enviada à sua conta do Bluesky e passa a ser pública lá.</p>
+      <p>O banco de dados fica no Supabase, e a rotina semanal e a do Teal.fm rodam no GitHub Actions. São serviços de terceiros, com servidores fora do Brasil. Quando você ativa o post semanal, o texto e a imagem são enviados ao Bluesky e passam a ser públicos na sua conta. Quando você ativa o envio ao Teal.fm, cada música é enviada à sua conta do Bluesky e passa a ser pública lá.</p>
 
       <h2>Por quanto tempo</h2>
       <p>Os dados ficam até você pedir a exclusão. Não há prazo automático de expiração.</p>
@@ -139,7 +141,7 @@
       <h2>Segurança</h2>
       <ul>
         <li>O token é guardado só como hash no banco.</li>
-        <li>A autorização para postar é guardada criptografada (AES-256), e a chave de criptografia fica fora do banco de dados.</li>
+        <li>A autorização do Bluesky (do post semanal e do Teal.fm) é guardada criptografada (AES-256), e a chave de criptografia fica fora do banco de dados.</li>
         <li>As chaves de acesso ao banco e ao Bluesky ficam em segredos do serviço, fora do código aberto.</li>
         <li>O código do projeto é público e pode ser auditado no <a href="https://github.com/kardelly/scrobble-this">GitHub</a>.</li>
       </ul>
