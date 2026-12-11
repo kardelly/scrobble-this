@@ -113,6 +113,23 @@
           </div>
         </li>
 
+        <!-- envio ao Teal.fm -->
+        <li class="setting" id="teal" hidden aria-labelledby="t-teal">
+          <div>
+            <h2 id="t-teal" data-i18n="teal_title">Send to Teal.fm</h2>
+            <p class="desc" data-i18n="teal_desc">Every song scrobbled here is also saved to your Bluesky account in the Teal.fm format, so it shows up on teal.fm and in other apps that read it. It only asks Bluesky for one permission: create Teal plays. These records are public, like your posts.</p>
+          </div>
+          <div class="controls">
+            <div class="switch-row">
+              <button id="teal-toggle" class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="t-teal teal-state"></button>
+              <span id="teal-state" data-i18n="weekly_state_off">Off</span>
+            </div>
+            <p id="teal-explain" class="hint"></p>
+            <p id="teal-warn" class="field-error" role="alert" hidden></p>
+            <button id="teal-reconnect" class="btn btn-solid" type="button" hidden data-i18n="weekly_reconnect">Reconnect</button>
+          </div>
+        </li>
+
         <!-- conta -->
         <li class="setting" aria-labelledby="t-account">
           <div>

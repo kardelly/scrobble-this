@@ -37,7 +37,7 @@
     <!-- English -->
     <div data-lang="en" lang="en">
       <h1>Privacy policy</h1>
-      <p class="meta">Updated on December 3, 2026</p>
+      <p class="meta">Updated on December 11, 2026</p>
 
       <p class="aviso"><strong>Preliminary version.</strong> scrobble this is a personal project in development, and this text describes how it works today. It has not been through a legal review yet and will change before the service is opened to more people.</p>
 
@@ -50,6 +50,7 @@
         <li>From your account: your Bluesky identifier (DID) and handle.</li>
         <li>From your panel session: only a cryptographic digest (hash) of the session code, which is valid for 30 days. The code itself stays in your browser until you sign out.</li>
         <li>Only if you turn on the weekly post: the authorization Bluesky gives the app to post on your behalf (stored encrypted), and a record of each week already posted, with the date and the post address.</li>
+        <li>Only if you turn on sending to Teal.fm: the authorization Bluesky gives the app to create Teal plays in your account (stored encrypted, the same one the weekly post uses when both are on), the date you turned it on, and when each song was sent.</li>
         <li>From your access token: only a cryptographic digest (hash). The token itself stays in your browser.</li>
       </ul>
 
@@ -66,16 +67,17 @@
         <li>Building the weekly recap and, only if you turn it on, posting it to your Bluesky.</li>
       </ul>
       <p>The weekly post is only published if you turn it on in the panel. It uses just two permissions, creating posts and uploading images, and publishes at most one post per week. You can turn it off at any time, in the panel or in your Bluesky settings, and that revokes the permission.</p>
+      <p>Sending to Teal.fm is also off until you turn it on. It uses a single permission, creating Teal plays, and sends only songs scrobbled after you turn it on: track, artist, album, length and the time you played it. These records live in your Bluesky account and are public, like your posts; teal.fm and other apps can read them. Turning it off stops new songs from being sent. Songs already sent stay in your Bluesky account, and only you can delete them there. If the weekly post is still on, the permission stays until you turn that off too.</p>
       <p>The data is not sold and is not used for advertising.</p>
 
       <h2>Where the data lives</h2>
-      <p>The database is hosted on Supabase and the weekly job runs on GitHub Actions. These are third-party services, with servers outside Brazil. When you turn on the weekly post, the text and image are sent to Bluesky and become public on your account.</p>
+      <p>The database is hosted on Supabase and the weekly job runs on GitHub Actions. These are third-party services, with servers outside Brazil. When you turn on the weekly post, the text and image are sent to Bluesky and become public on your account. When you turn on sending to Teal.fm, each song is sent to your Bluesky account and becomes public there.</p>
 
       <h2>For how long</h2>
       <p>The data is kept until you ask for it to be deleted. There is no automatic expiration.</p>
 
       <h2>Your rights</h2>
-      <p>Under Brazil’s General Data Protection Law (LGPD), you can ask to access, correct, port or delete your data, and withdraw your consent, at any time. In the panel, the “Delete my data” button deletes your history and your account here at once. It also revokes the permission to post on Bluesky. If you prefer, ask by message on Bluesky.</p>
+      <p>Under Brazil’s General Data Protection Law (LGPD), you can ask to access, correct, port or delete your data, and withdraw your consent, at any time. In the panel, the “Delete my data” button deletes your history and your account here at once. It also revokes the permissions given on Bluesky. Posts and Teal plays already in your Bluesky account stay there. If you prefer, ask by message on Bluesky.</p>
 
       <h2>Security</h2>
       <ul>
@@ -92,7 +94,7 @@
     <!-- Português -->
     <div data-lang="pt" lang="pt-BR" hidden>
       <h1>Política de privacidade</h1>
-      <p class="meta">Atualizada em 3 de dezembro de 2026</p>
+      <p class="meta">Atualizada em 11 de dezembro de 2026</p>
 
       <p class="aviso"><strong>Versão preliminar.</strong> O scrobble this é um projeto pessoal em desenvolvimento e este texto descreve como ele funciona hoje. Ele ainda não passou por revisão jurídica e vai mudar antes de o serviço ser aberto a mais pessoas.</p>
 
@@ -105,6 +107,7 @@
         <li>Da sua conta: o seu identificador (DID) e o seu handle do Bluesky.</li>
         <li>Da sessão no painel: apenas um resumo criptográfico (hash) do código da sessão, que vale por 30 dias. O código em si fica no seu navegador até você sair.</li>
         <li>Só se você ligar o post semanal: a autorização que o Bluesky dá ao app para postar por você (guardada criptografada) e o registro de cada semana já publicada, com a data e o endereço do post.</li>
+        <li>Só se você ligar o envio ao Teal.fm: a autorização que o Bluesky dá ao app para criar registros de músicas do Teal na sua conta (guardada criptografada, a mesma do post semanal quando os dois estão ligados), a data em que você ligou e quando cada música foi enviada.</li>
         <li>Do seu token de acesso: apenas um resumo criptográfico (hash). O token em si fica só no seu navegador.</li>
       </ul>
 
@@ -121,16 +124,17 @@
         <li>Montar o resumo semanal e, só se você ativar, publicá-lo no seu Bluesky.</li>
       </ul>
       <p>O post semanal só é publicado se você ligar no painel. Ele usa apenas duas permissões, criar posts e enviar imagens, e publica no máximo um post por semana. Você pode desligar quando quiser, no painel ou nas configurações do Bluesky, e isso revoga a permissão.</p>
+      <p>O envio ao Teal.fm também fica desligado até você ligar. Ele usa uma só permissão, criar registros de músicas do Teal, e envia só as músicas registradas depois que você ligou: faixa, artista, álbum, duração e a hora em que você ouviu. Esses registros ficam na sua conta do Bluesky e são públicos, como os seus posts; o teal.fm e outros apps podem lê-los. Desligar faz as músicas novas pararem de ir. As que já foram continuam na sua conta do Bluesky, e só você pode apagá-las por lá. Se o post semanal continuar ligado, a permissão fica até você desligar ele também.</p>
       <p>Os dados não são vendidos e não são usados para publicidade.</p>
 
       <h2>Onde os dados ficam</h2>
-      <p>O banco de dados fica no Supabase e a rotina semanal roda no GitHub Actions. São serviços de terceiros, com servidores fora do Brasil. Quando você ativa o post semanal, o texto e a imagem são enviados ao Bluesky e passam a ser públicos na sua conta.</p>
+      <p>O banco de dados fica no Supabase e a rotina semanal roda no GitHub Actions. São serviços de terceiros, com servidores fora do Brasil. Quando você ativa o post semanal, o texto e a imagem são enviados ao Bluesky e passam a ser públicos na sua conta. Quando você ativa o envio ao Teal.fm, cada música é enviada à sua conta do Bluesky e passa a ser pública lá.</p>
 
       <h2>Por quanto tempo</h2>
       <p>Os dados ficam até você pedir a exclusão. Não há prazo automático de expiração.</p>
 
       <h2>Seus direitos</h2>
-      <p>Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir acesso aos seus dados, correção, portabilidade, exclusão e a revogação do seu consentimento, quando quiser. No painel, o botão «Apagar meus dados» apaga de uma vez o seu histórico e a sua conta aqui. Isso também revoga a permissão de postar no Bluesky. Se preferir, peça por mensagem no Bluesky.</p>
+      <p>Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir acesso aos seus dados, correção, portabilidade, exclusão e a revogação do seu consentimento, quando quiser. No painel, o botão «Apagar meus dados» apaga de uma vez o seu histórico e a sua conta aqui. Isso também revoga as permissões dadas no Bluesky. Os posts e os registros do Teal que já estão na sua conta do Bluesky continuam lá. Se preferir, peça por mensagem no Bluesky.</p>
 
       <h2>Segurança</h2>
       <ul>

@@ -154,6 +154,32 @@
     $('weekly-reconnect').hidden = !needsReconnect;
   }
 
+  function renderTeal(teal) {
+    $('teal').hidden = !teal?.available;
+    if (!teal?.available) return;
+
+    const on = Boolean(teal.enabled);
+    $('teal-toggle').setAttribute('aria-checked', String(on));
+    $('teal-state').textContent = t(on ? 'weekly_state_on' : 'weekly_state_off');
+
+    const needsReconnect = on && (!teal.connected || teal.error === 'reauth');
+    const last = on && teal.last_sent_at ? t('teal_last', { date: formatDate(teal.last_sent_at) }) : '';
+    const explain = !on ? t('teal_status_off') : needsReconnect ? '' : `${t('teal_status_on')}${last}`;
+    $('teal-explain').textContent = explain;
+    $('teal-explain').hidden = !explain;
+
+    const warn = $('teal-warn');
+    warn.hidden = true;
+    if (needsReconnect) {
+      warn.textContent = t('teal_warn_reauth');
+      warn.hidden = false;
+    } else if (on && teal.error === 'falha_envio') {
+      warn.textContent = t('teal_warn_failed');
+      warn.hidden = false;
+    }
+    $('teal-reconnect').hidden = !needsReconnect;
+  }
+
   function render(me) {
     // Handles longos quebram de linha depois dos pontos, nunca no meio de uma palavra.
     const who = $('who');
@@ -170,6 +196,7 @@
     lastMe = me;
     renderExtension(me);
     renderWeekly(me.weekly);
+    renderTeal(me.teal);
     show('panel');
   }
 
@@ -403,7 +430,8 @@
     button.disabled = true;
     try {
       await api('/me/weekly/disconnect', { method: 'POST' });
-      notify(t('weekly_turned_off'));
+      // Com o Teal ligado, a permissão no Bluesky continua (as duas opções dividem a sessão).
+      notify(t(lastMe?.teal?.enabled ? 'weekly_turned_off_kept' : 'weekly_turned_off'));
       render(await api('/me'));
     } catch (error) {
       handleFailure(error);
@@ -419,6 +447,39 @@
     else turnWeeklyOn(toggle);
   });
   $('weekly-reconnect').addEventListener('click', (event) => turnWeeklyOn(event.currentTarget));
+
+  // ---------- envio ao Teal.fm ----------
+  async function turnTealOn(button) {
+    button.disabled = true;
+    try {
+      const { url } = await api('/me/teal/connect', { method: 'POST' });
+      if (new URL(url).protocol !== 'https:') throw new Error('endereço inesperado');
+      window.location.href = url;
+    } catch (error) {
+      button.disabled = false;
+      handleFailure(error);
+    }
+  }
+
+  async function turnTealOff(button) {
+    button.disabled = true;
+    try {
+      await api('/me/teal/disconnect', { method: 'POST' });
+      notify(t('teal_turned_off'));
+      render(await api('/me'));
+    } catch (error) {
+      handleFailure(error);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  $('teal-toggle').addEventListener('click', (event) => {
+    const toggle = event.currentTarget;
+    if (toggle.getAttribute('aria-checked') === 'true') turnTealOff(toggle);
+    else turnTealOn(toggle);
+  });
+  $('teal-reconnect').addEventListener('click', (event) => turnTealOn(event.currentTarget));
 
   $('post-lang').addEventListener('change', async (event) => {
     const select = event.currentTarget;

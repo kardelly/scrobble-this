@@ -13,6 +13,8 @@ No **SQL Editor** do Supabase, rode nesta ordem, colando o conteúdo de cada arq
 2. `supabase/migrations/20261202120000_oauth_state.sql`
 3. `supabase/migrations/20261202130000_users_panel.sql`
 4. `supabase/migrations/20261202140000_weekly_post.sql`
+5. `supabase/migrations/20261202150000_post_lang.sql`
+6. `supabase/migrations/20261211120000_teal.sql`
 
 ## 2. Publicar as funções
 
@@ -68,3 +70,9 @@ só publica se a caixa "publish" estiver marcada. Precisa dos segredos `SUPABASE
 
 ## Conferir
 No painel do Supabase: **Table Editor → scrobbles** deve mostrar as músicas ouvidas.
+
+## Envio ao Teal.fm
+Quem liga **Enviar ao Teal.fm** no painel dá ao app a permissão de criar registros
+`fm.teal.feed.play` na própria conta do Bluesky. O workflow `teal-sync.yml` roda a cada 15
+minutos e chama a função `auth`, que envia os scrobbles novos. Ele usa os mesmos segredos
+`SUPABASE_URL` e `WEEKLY_JOB_SECRET` do post semanal, e a função precisa da `SESSION_ENC_KEY`.

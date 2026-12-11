@@ -36,11 +36,12 @@ export function createUserDb({ supabaseUrl, serviceKey, fetchImpl = fetch }) {
     },
 
     async getUser(id) {
-      const [user] = await rows(call(`users?id=eq.${enc(id)}&select=id,did,handle,created_at,token_hash,weekly_post&limit=1`), 'usuário ler');
+      const [user] = await rows(call(`users?id=eq.${enc(id)}&select=id,did,handle,created_at,token_hash,weekly_post,teal_enabled&limit=1`), 'usuário ler');
       if (!user) return null;
       return {
         id: user.id, did: user.did, handle: user.handle, created_at: user.created_at,
         has_token: user.token_hash != null, weekly_post: user.weekly_post === true,
+        teal_enabled: user.teal_enabled === true,
       };
     },
 
@@ -168,6 +169,51 @@ export function createUserDb({ supabaseUrl, serviceKey, fetchImpl = fetch }) {
 
     async setPostUri(userId, week, uri) {
       await ok(call(`weekly_posts?user_id=eq.${enc(userId)}&week=eq.${enc(week)}`, { method: 'PATCH', body: JSON.stringify({ post_uri: uri }) }), 'post uri gravar');
+    },
+
+    // ---------- envio ao Teal.fm ----------
+    /** Liga ou desliga. Ao ligar, só vão as músicas a partir de agora (`since`). */
+    async setTeal(userId, { enabled, error = null, since }) {
+      const patch = { teal_enabled: enabled, teal_error: error };
+      if (since !== undefined) patch.teal_since = since;
+      await ok(call(`users?id=eq.${enc(userId)}`, { method: 'PATCH', body: JSON.stringify(patch) }), 'teal gravar');
+    },
+
+    /** Estado do envio ao Teal para o painel. */
+    async getTeal(userId) {
+      const [user] = await rows(call(`users?id=eq.${enc(userId)}&select=teal_enabled,teal_error,teal_since&limit=1`), 'teal ler');
+      const sessions = await rows(call(`oauth_sessions?user_id=eq.${enc(userId)}&select=did&limit=1`), 'teal sessão');
+      const [last] = await rows(call(`scrobbles?user_id=eq.${enc(userId)}&teal_sent_at=not.is.null&select=teal_sent_at&order=teal_sent_at.desc&limit=1`), 'teal último');
+      return {
+        enabled: user?.teal_enabled === true,
+        connected: sessions.length > 0,
+        error: user?.teal_error ?? null,
+        since: user?.teal_since ?? null,
+        last_sent_at: last?.teal_sent_at ?? null,
+      };
+    },
+
+    /** Quem ligou o envio e não está esperando reconexão, em ordem estável para o cursor. */
+    async listTealUsers({ offset, limit }) {
+      return rows(
+        call(`users?teal_enabled=eq.true&or=(teal_error.is.null,teal_error.neq.reauth)&select=id,did,teal_since,teal_error&order=id.asc&offset=${offset}&limit=${limit}`),
+        'teal pessoas',
+      );
+    },
+
+    /** Scrobbles ainda não enviados, do mais antigo para o mais novo, desde que a pessoa ligou. */
+    async pendingTeal(userId, { since, limit }) {
+      if (!since) return [];
+      return rows(
+        call(`scrobbles?user_id=eq.${enc(userId)}&teal_sent_at=is.null&played_at=gte.${enc(since)}&select=id,artist,track,album,duration_s,played_at&order=played_at.asc&limit=${limit}`),
+        'teal pendentes',
+      );
+    },
+
+    async markTealSent(ids, at) {
+      const list = ids.map((id) => Number(id)).filter(Number.isInteger);
+      if (list.length === 0) return;
+      await ok(call(`scrobbles?id=in.(${list.join(',')})`, { method: 'PATCH', body: JSON.stringify({ teal_sent_at: at }) }), 'teal marcar');
     },
 
     async releaseWeek(userId, week) {

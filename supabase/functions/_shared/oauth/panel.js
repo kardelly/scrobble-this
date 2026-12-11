@@ -16,7 +16,7 @@ const toBase64Url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g
 export function createPanel({
   db,
   siteUrl,
-  startConnect, // ({did, userId}) => URL do Bluesky pedindo a permissão de postar (ausente = recurso indisponível)
+  startConnect, // ({did, userId, feature}) => URL do Bluesky pedindo a permissão ('post' ou 'teal'); ausente = recurso indisponível
   revokeSession = async () => {}, // did => revoga no Bluesky a sessão guardada (melhor esforço)
   now = () => Date.now(),
   randomBytes = (n) => crypto.getRandomValues(new Uint8Array(n)),
@@ -64,7 +64,7 @@ export function createPanel({
     });
   }
 
-  const ROUTES = new Set(['/me', '/me/scrobbles', '/me/token', '/logout', '/me/weekly/connect', '/me/weekly/disconnect', '/me/weekly/lang']);
+  const ROUTES = new Set(['/me', '/me/scrobbles', '/me/token', '/logout', '/me/weekly/connect', '/me/weekly/disconnect', '/me/weekly/lang', '/me/teal/connect', '/me/teal/disconnect']);
   const POST_LANGS = new Set(['en', 'pt']);
   const DEFAULT_PAGE = 50;
   const MAX_PAGE = 100;
@@ -75,6 +75,16 @@ export function createPanel({
     } catch {
       return null; // corpo ausente ou inválido
     }
+  }
+
+  /** Revoga no Bluesky (melhor esforço) e apaga a sessão guardada de qualquer jeito. */
+  async function dropBlueskySession(did) {
+    try {
+      await revokeSession(did);
+    } catch (err) {
+      console.error('painel: não consegui revogar a sessão do Bluesky:', err?.message);
+    }
+    await db.deleteSessionByDid(did);
   }
 
   /** Devolve null quando a rota não é do painel. */
@@ -100,7 +110,7 @@ export function createPanel({
       const { user, tokenHash } = auth;
 
       if (route === '/me' && request.method === 'GET') {
-        const [stats, weekly] = await Promise.all([db.scrobbleStats(user.id), db.getWeekly(user.id)]);
+        const [stats, weekly, teal] = await Promise.all([db.scrobbleStats(user.id), db.getWeekly(user.id), db.getTeal(user.id)]);
         return reply(request, {
           ok: true,
           did: user.did,
@@ -110,6 +120,7 @@ export function createPanel({
           scrobbles: stats.total,
           last_scrobble_at: stats.last,
           weekly: { available: Boolean(startConnect), ...weekly },
+          teal: { available: Boolean(startConnect), ...teal },
         });
       }
 
@@ -160,7 +171,7 @@ export function createPanel({
           await db.setPostLang(user.id, body.lang);
         }
         try {
-          const url = await startConnect({ did: user.did, userId: user.id });
+          const url = await startConnect({ did: user.did, userId: user.id, feature: 'post' });
           return reply(request, { ok: true, url: String(url) });
         } catch (err) {
           console.error('painel: não consegui iniciar a permissão de postar:', err?.message);
@@ -168,14 +179,28 @@ export function createPanel({
         }
       }
 
-      if (route === '/me/weekly/disconnect' && request.method === 'POST') {
+      if (route === '/me/teal/connect' && request.method === 'POST') {
+        if (!startConnect) return reply(request, { ok: false, error: 'teal_indisponivel' }, 503);
         try {
-          await revokeSession(user.did);
+          const url = await startConnect({ did: user.did, userId: user.id, feature: 'teal' });
+          return reply(request, { ok: true, url: String(url) });
         } catch (err) {
-          console.error('painel: não consegui revogar a sessão do Bluesky:', err?.message);
+          console.error('painel: não consegui iniciar a permissão do Teal:', err?.message);
+          return reply(request, { ok: false, error: 'login_indisponivel' }, 502);
         }
-        await db.deleteSessionByDid(user.did);
+      }
+
+      // Desligar uma opção só revoga a sessão do Bluesky quando a outra também está desligada:
+      // as duas usam a mesma sessão guardada.
+      if (route === '/me/weekly/disconnect' && request.method === 'POST') {
+        if (!user.teal_enabled) await dropBlueskySession(user.did);
         await db.setWeekly(user.id, { enabled: false });
+        return reply(request, null, 204);
+      }
+
+      if (route === '/me/teal/disconnect' && request.method === 'POST') {
+        if (!user.weekly_post) await dropBlueskySession(user.did);
+        await db.setTeal(user.id, { enabled: false });
         return reply(request, null, 204);
       }
 

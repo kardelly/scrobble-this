@@ -13,6 +13,7 @@ Scrobbles the songs you play on **YouTube Music** (like Last.fm does) and, once 
 1. Add scrobble this from the [Chrome Web Store](https://chromewebstore.google.com/detail/scrobble-this/glkfedgppoabeakloedmemadfdlckpkc).
 2. Sign in to the [panel](https://kardelly.github.io/scrobble-this/painel.html) with your Bluesky account and click "Connect extension".
 3. Want the Sunday post? Turn on the weekly post in the panel too.
+4. Use [Teal.fm](https://teal.fm)? Turn on "Send to Teal.fm" and your scrobbles also go to your Bluesky account as Teal plays.
 
 ## How it works
 
@@ -28,6 +29,7 @@ YouTube Music ──► Chrome extension ──► API (Supabase Edge Function) 
 - **Extension:** reads the track playing in the player and only scrobbles it once you've heard half of it (or 4 minutes), the same rule Last.fm uses. If the API is down, it keeps a local queue and retries later.
 - **API:** accepts scrobbles signed with a personal token. The database stores only a **hash** of the token.
 - **Sign-in and panel:** Bluesky OAuth, asking only to confirm who you are. In the panel you connect the extension, turn the weekly post on or off, pick the post language (English or Portuguese) and can delete all your data.
+- **Teal.fm:** if you turn it on, every new scrobble is also written to your Bluesky account as an `fm.teal.feed.play` record, every 15 minutes or so. It asks Bluesky for one permission (create Teal plays) and shares the stored session with the weekly post.
 - **Weekly post:** adds up the last 7 days, groups by artist, renders a 1080 px image (JPEG under 1 MB) with alt text and posts it to the Bluesky of everyone who turned it on. Weeks with fewer than 5 songs are skipped. The permission to post (create posts and upload images, nothing else) is requested only when you turn the post on, and the Bluesky session is stored encrypted.
 
 ## Layout
@@ -41,7 +43,7 @@ YouTube Music ──► Chrome extension ──► API (Supabase Edge Function) 
 | `supabase/functions` | `api` (receives scrobbles) and `auth` (sign-in, panel, publishing) |
 | `supabase/migrations` | Database changes, applied in order |
 | `site` | Website, panel and privacy policy (GitHub Pages) |
-| `.github/workflows` | Sunday post and site deploy |
+| `.github/workflows` | Sunday post, Teal.fm sync and site deploy |
 
 ## Running it yourself
 

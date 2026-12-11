@@ -1,7 +1,18 @@
 import { hasPostPermission, secretsMatch } from './post.js';
+import { hasTealPermission } from './teal.js';
 
 const SCOPE = 'atproto'; // login comum: só identidade, nenhum acesso à conta
-const POST_STATE_PREFIX = 'post:'; // marca o retorno do pedido de permissão de postar
+
+// Opções que pedem permissão extra ao Bluesky. O estado do pedido começa com o nome da
+// opção ("post:<id>" ou "teal:<id>"), e é assim que o retorno sabe o que foi pedido.
+const FEATURES = {
+  post: { has: hasPostPermission, userFlag: 'weekly_post' },
+  teal: { has: hasTealPermission, userFlag: 'teal_enabled' },
+};
+const featureOf = (appState) => {
+  const name = typeof appState === 'string' ? appState.split(':')[0] : null;
+  return Object.hasOwn(FEATURES, name) ? name : null;
+};
 const MAX_POST_BODY = 1_700_000; // imagem de até ~950 KB em base64, mais o texto
 
 const HANDLE_RE = /^(?=.{3,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$/;
@@ -24,8 +35,9 @@ const POST_STATUS_HTTP = { posted: 200, already_posted: 200, skipped: 200, reaut
  * - onLoginSuccess({did, handle}): o que fazer com a conta confirmada (padrão: devolver JSON).
  * - fail(code, status) / succeed(code): como mostrar erro e sucesso (em produção, voltam ao site).
  * - panel.handle(request, route): rotas do painel; devolve null se a rota não for dele.
- * - connect: o pedido de permissão de postar ({client, peekAppState, getUser, onConnected}).
+ * - connect: o pedido de permissão extra ({client, peekAppState, getUser, onConnected}).
  * - poster + jobSecret: o endpoint interno que o job semanal chama para publicar.
+ * - tealSync + jobSecret: o endpoint interno que envia os scrobbles ao Teal.fm.
  */
 export function createAuthHandler({
   client,
@@ -37,6 +49,7 @@ export function createAuthHandler({
   panel,
   connect,
   poster,
+  tealSync,
   jobSecret,
   log = console.error,
 }) {
@@ -54,53 +67,59 @@ export function createAuthHandler({
     }
   }
 
-  async function isConnectReturn(url) {
-    if (!connect) return false;
+  /** Nome da opção cujo pedido de permissão está voltando, ou null (login comum). */
+  async function connectReturnOf(url) {
+    if (!connect) return null;
     try {
-      const appState = await connect.peekAppState(url.searchParams.get('state'));
-      return typeof appState === 'string' && appState.startsWith(POST_STATE_PREFIX);
+      return featureOf(await connect.peekAppState(url.searchParams.get('state')));
     } catch {
-      return false;
+      return null;
     }
   }
 
-  /** Volta do Bluesky depois da pessoa autorizar o post semanal. */
-  async function callbackConnect(url) {
+  /** Volta do Bluesky depois da pessoa autorizar o post semanal ou o envio ao Teal. */
+  async function callbackConnect(url, feature) {
     let session;
     let appState;
     try {
       ({ session, state: appState } = await connect.client.callback(url.searchParams));
     } catch (err) {
       // Não registra os parâmetros: eles carregam o código de autorização.
-      log('auth/callback (post) falhou:', err?.name, err?.message);
-      return fail('post_falhou', 400);
+      log(`auth/callback (${feature}) falhou:`, err?.name, err?.message);
+      return fail(`${feature}_falhou`, 400);
     }
 
-    const userId = String(appState).slice(POST_STATE_PREFIX.length);
-    let allowed = false;
+    const userId = String(appState).slice(feature.length + 1);
+    let user = null;
+    let scope = '';
     try {
-      const user = await connect.getUser(userId);
-      const info = await session.getTokenInfo(false);
-      // A conta que autorizou precisa ser a de quem está no painel, e as duas permissões
-      // (postar e enviar imagem) precisam ter sido concedidas.
-      allowed = Boolean(user) && user.did === session.did && hasPostPermission(info.scope);
+      user = await connect.getUser(userId);
+      scope = (await session.getTokenInfo(false)).scope;
     } catch (err) {
-      log('auth/callback (post): não consegui conferir a autorização:', err?.message);
+      log(`auth/callback (${feature}): não consegui conferir a autorização:`, err?.message);
     }
 
-    if (!allowed) {
-      try {
-        await session.signOut(); // revoga no Bluesky e apaga a sessão guardada
-      } catch (err) {
-        log('auth/callback (post): não consegui encerrar a sessão:', err?.message);
+    // A conta que autorizou precisa ser a de quem está no painel, e a permissão pedida
+    // precisa ter sido concedida por inteiro.
+    const sameAccount = Boolean(user) && user.did === session.did;
+    if (!sameAccount || !FEATURES[feature].has(scope)) {
+      // A sessão nova substituiu a guardada. Se ela ainda serve à outra opção ligada (a
+      // pessoa recusou só a parte nova), fica; senão é revogada.
+      const keep = sameAccount && Object.entries(FEATURES).some(([name, f]) => name !== feature && user[f.userFlag] && f.has(scope));
+      if (!keep) {
+        try {
+          await session.signOut(); // revoga no Bluesky e apaga a sessão guardada
+        } catch (err) {
+          log(`auth/callback (${feature}): não consegui encerrar a sessão:`, err?.message);
+        }
       }
-      return fail('post_nao_autorizado', 400);
+      return fail(`${feature}_nao_autorizado`, 400);
     }
 
     try {
-      await connect.onConnected({ userId, did: session.did });
+      await connect.onConnected({ userId, did: session.did, feature, scope });
     } catch (err) {
-      log('auth/callback (post): falha ao ligar o post semanal:', err?.message);
+      log(`auth/callback (${feature}): falha ao ligar:`, err?.message);
       try {
         await session.signOut();
       } catch {
@@ -108,15 +127,15 @@ export function createAuthHandler({
       }
       return fail('erro_interno', 500);
     }
-    return succeed('post_ligado');
+    return succeed(`${feature}_ligado`);
   }
 
   async function callback(url) {
-    const connectReturn = await isConnectReturn(url);
+    const feature = await connectReturnOf(url);
 
     // A pessoa recusou ou o Bluesky devolveu erro: não há o que confirmar.
-    if (url.searchParams.get('error')) return fail(connectReturn ? 'post_cancelado' : 'login_cancelado', 400);
-    if (connectReturn) return callbackConnect(url);
+    if (url.searchParams.get('error')) return fail(feature ? `${feature}_cancelado` : 'login_cancelado', 400);
+    if (feature) return callbackConnect(url, feature);
 
     let session;
     try {
@@ -175,6 +194,28 @@ export function createAuthHandler({
     }
   }
 
+  /** Endpoint do job do Teal: envia os scrobbles pendentes de quem ligou a opção. */
+  async function internalTeal(request) {
+    if (!tealSync || !jobSecret) return json({ ok: false, error: 'indisponivel' }, 503);
+    if (!(await secretsMatch(request.headers.get('x-job-secret'), jobSecret))) {
+      return json({ ok: false, error: 'nao_autorizado' }, 401);
+    }
+    let body = {};
+    try {
+      const raw = await request.text();
+      if (raw.length > 1000) return json({ ok: false, error: 'corpo_grande_demais' }, 413);
+      if (raw) body = JSON.parse(raw);
+    } catch {
+      return json({ ok: false, error: 'json_invalido' }, 400);
+    }
+    try {
+      return json({ ok: true, ...(await tealSync.sync({ cursor: body?.cursor })) });
+    } catch (err) {
+      log('auth/internal/teal falhou:', err?.message);
+      return json({ ok: false, error: 'erro_interno' }, 500);
+    }
+  }
+
   return async function handle(request) {
     const url = new URL(request.url);
     const route = url.pathname.match(/(?:^|\/)auth(\/.*)?$/)?.[1] ?? url.pathname;
@@ -185,6 +226,7 @@ export function createAuthHandler({
     }
 
     if (route === '/internal/post' && request.method === 'POST') return internalPost(request);
+    if (route === '/internal/teal' && request.method === 'POST') return internalTeal(request);
 
     if (request.method !== 'GET') return json({ ok: false, error: 'metodo_nao_permitido' }, 405);
     if (route === '/login') return login(url);

@@ -367,7 +367,7 @@ const cb = (query = 'code=c&state=s&iss=i') => new Request(`https://p.supabase.c
 test('permissão de postar: conta certa e escopo completo ligam o post e mantêm a sessão', async () => {
   const env = connectEnv();
   await env.handler(cb());
-  assert.deepEqual(env.calls.connected, [{ userId: 'u1', did: DID }]);
+  assert.deepEqual(env.calls.connected, [{ userId: 'u1', did: DID, feature: 'post', scope: POST_SCOPE }]);
   assert.deepEqual(env.codes, [['ok', 'post_ligado']]);
   assert.equal(env.calls.signOut, 0, 'a sessão precisa ficar guardada para o job semanal');
 });
@@ -431,7 +431,7 @@ test('retorno de login comum não é desviado para o fluxo de permissão', async
 
 // ---------- painel: ligar e desligar ----------
 function panelEnv({ startConnect, revoked = [], revokeFails = false } = {}) {
-  const state = { weekly: { enabled: false, connected: false, error: null, last_posted_at: null }, deletedSessions: [], setWeekly: [], users: new Map([['u1', { id: 'u1', did: DID, handle: 'f.bsky.social', created_at: 'c', has_token: false }]]), sessions: new Map() };
+  const state = { weekly: { enabled: false, connected: false, error: null, last_posted_at: null }, teal: { enabled: false, connected: false, error: null, since: null, last_sent_at: null }, setTeal: [], deletedSessions: [], setWeekly: [], users: new Map([['u1', { id: 'u1', did: DID, handle: 'f.bsky.social', created_at: 'c', has_token: false }]]), sessions: new Map() };
   const db = {
     upsertUser: async () => ({ id: 'u1' }), purgeSessions: async () => {},
     createSession: async ({ tokenHash, expiresAt }) => void state.sessions.set(tokenHash, { user_id: 'u1', expires_at: expiresAt }),
@@ -439,6 +439,8 @@ function panelEnv({ startConnect, revoked = [], revokeFails = false } = {}) {
     getUser: async (id) => state.users.get(id) ?? null,
     scrobbleStats: async () => ({ total: 3, last: null }),
     getWeekly: async () => state.weekly,
+    getTeal: async () => state.teal,
+    setTeal: async (id, s) => void state.setTeal.push(s),
     setWeekly: async (id, s) => void state.setWeekly.push(s),
     deleteSessionByDid: async (did) => void state.deletedSessions.push(did),
     deleteUser: async (id) => void state.users.delete(id),
@@ -468,7 +470,7 @@ test('painel: ligar devolve o endereço do Bluesky para a pessoa autorizar', asy
   const res = await panelCall(env, 'POST', '/me/weekly/connect', await panelLogin(env));
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true, url: 'https://bsky.social/oauth/authorize?x=1' });
-  assert.deepEqual(seen, { did: DID, userId: 'u1' });
+  assert.deepEqual(seen, { did: DID, userId: 'u1', feature: 'post' });
 });
 
 test('painel: ligar sem o recurso configurado dá 503, e erro do Bluesky dá 502 sem detalhe', async () => {
@@ -583,12 +585,19 @@ test('estado do login: appState é lido sem consumir e respeita o prazo', async 
 
 // ---------- consistência entre arquivos ----------
 import { existsSync, readFileSync } from 'node:fs';
+import { CLIENT_SCOPE, connectScope } from '../../../supabase/functions/_shared/oauth/teal.js';
 
-test('o escopo declarado nos metadados públicos é exatamente o que o servidor pede', () => {
+test('o escopo declarado nos metadados públicos é exatamente o que o servidor pode pedir', () => {
   const metadata = JSON.parse(readFileSync(new URL('../../../site/oauth/client-metadata.json', import.meta.url), 'utf8'));
-  assert.equal(metadata.scope, POST_SCOPE, 'se divergir, o Bluesky recusa o pedido de permissão');
+  assert.equal(metadata.scope, CLIENT_SCOPE, 'se divergir, o Bluesky recusa o pedido de permissão');
   const script = readFileSync(new URL('../../../scripts/gen-oauth-key.js', import.meta.url), 'utf8');
-  assert.ok(script.includes(`'${POST_SCOPE}'`), 'o script que gera os metadados precisa pedir o mesmo escopo');
+  assert.ok(script.includes(`'${CLIENT_SCOPE}'`), 'o script que gera os metadados precisa pedir o mesmo escopo');
+  // Cada pedido feito pelo painel cabe no que os metadados declaram.
+  const declared = new Set(CLIENT_SCOPE.split(' '));
+  for (const combo of [{ weekly: true }, { teal: true }, { weekly: true, teal: true }]) {
+    for (const part of connectScope(combo).split(' ')) assert.ok(declared.has(part), part);
+  }
+  assert.ok(connectScope({ weekly: true }).split(' ').every((p) => POST_SCOPE.split(' ').includes(p)), 'só o post pede o mesmo de antes');
 });
 
 test('os metadados públicos não carregam chave privada', () => {

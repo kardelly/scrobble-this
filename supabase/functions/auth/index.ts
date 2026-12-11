@@ -7,7 +7,8 @@ import { createUserDb } from '../_shared/oauth/user-db.js';
 import { createPanel } from '../_shared/oauth/panel.js';
 import { createCipher } from '../_shared/oauth/crypto.js';
 import { createSessionStore } from '../_shared/oauth/session-store.js';
-import { POST_SCOPE, createPoster } from '../_shared/oauth/post.js';
+import { createPoster, hasPostPermission } from '../_shared/oauth/post.js';
+import { connectScope, createTealSync, hasTealPermission } from '../_shared/oauth/teal.js';
 
 // Publicada no GitHub Pages; o Bluesky busca este mesmo endereço para conhecer o app.
 const DEFAULT_CLIENT_ID = 'https://kardelly.github.io/scrobble-this/oauth/client-metadata.json';
@@ -59,19 +60,28 @@ async function build() {
   // Login comum: só identidade, nada fica guardado.
   const loginClient = makeClient(createMemoryStore());
 
-  // Post semanal: precisa da chave de criptografia. Sem ela o recurso fica desligado
-  // (o painel esconde o botão) e o login continua funcionando.
+  // Post semanal e envio ao Teal: precisam da chave de criptografia. Sem ela os recursos ficam
+  // desligados (o painel esconde os botões) e o login continua funcionando.
   let startConnect;
   let revokeSession;
   let connect;
   let poster;
+  let tealSync;
   const encryptionKey = Deno.env.get('SESSION_ENC_KEY');
   if (encryptionKey) {
     const cipher = await createCipher(encryptionKey);
     const postClient = makeClient(createSessionStore({ db: userDb, cipher, importKey }));
 
-    startConnect = ({ did, userId }: { did: string; userId: string }) =>
-      postClient.authorize(did, { scope: POST_SCOPE, state: `post:${userId}` });
+    // As duas opções dividem a sessão guardada: o pedido inclui também a permissão da outra
+    // opção se ela já estiver ligada, para não perdê-la.
+    startConnect = async ({ did, userId, feature }: { did: string; userId: string; feature: 'post' | 'teal' }) => {
+      const user = await userDb.getUser(userId);
+      const scope = connectScope({
+        weekly: feature === 'post' || Boolean(user?.weekly_post),
+        teal: feature === 'teal' || Boolean(user?.teal_enabled),
+      });
+      return postClient.authorize(did, { scope, state: `${feature}:${userId}` });
+    };
 
     revokeSession = async (did: string) => {
       if (!(await userDb.getSession(did))) return; // nada guardado, nada a revogar
@@ -83,10 +93,29 @@ async function build() {
       client: postClient,
       peekAppState: (key: string) => stateStore.appState(key),
       getUser: (id: string) => userDb.getUser(id),
-      onConnected: ({ userId }: { userId: string }) => userDb.setWeekly(userId, { enabled: true, error: null }),
+      onConnected: async ({ userId, feature, scope }: { userId: string; feature: string; scope: string }) => {
+        const user = await userDb.getUser(userId);
+        if (feature === 'teal') {
+          // Só vão as músicas a partir de agora; nada do histórico antigo.
+          await userDb.setTeal(userId, { enabled: true, error: null, since: new Date().toISOString() });
+        } else if (user?.teal_enabled) {
+          await userDb.setTeal(userId, { enabled: true, error: hasTealPermission(scope) ? null : 'reauth' });
+        }
+        if (feature === 'post') {
+          await userDb.setWeekly(userId, { enabled: true, error: null });
+        } else if (user?.weekly_post) {
+          await userDb.setWeekly(userId, { enabled: true, error: hasPostPermission(scope) ? null : 'reauth' });
+        }
+      },
     };
 
     poster = createPoster({
+      db: userDb,
+      restore: (did: string) => postClient.restore(did),
+      isAuthError: isExpectedSessionError,
+    });
+
+    tealSync = createTealSync({
       db: userDb,
       restore: (did: string) => postClient.restore(did),
       isAuthError: isExpectedSessionError,
@@ -107,6 +136,7 @@ async function build() {
     panel,
     connect,
     poster,
+    tealSync,
     jobSecret: Deno.env.get('WEEKLY_JOB_SECRET'),
   });
 }

@@ -56,6 +56,12 @@ test('todo código de erro que o servidor devolve tem texto nos dois idiomas', (
   const codes = new Set(
     [...server.matchAll(/\bfail\(([^)]*)\)/g)].flatMap((m) => [...m[1].matchAll(/'(\w+)'/g)].map((q) => q[1])),
   );
+  // códigos montados com o nome da opção: `${feature}_cancelado` vale para post e teal
+  const features = [...server.matchAll(/^\s+(\w+): \{ has: /gm)].map((m) => m[1]);
+  assert.deepEqual(features, ['post', 'teal']);
+  const templated = (re) => [...server.matchAll(re)].flatMap((m) => features.map((f) => `${f}_${m[1]}`));
+  for (const code of templated(/\bfail\([^)]*`\$\{feature\}_(\w+)`/g)) codes.add(code);
+  assert.ok(codes.has('teal_nao_autorizado'), 'a busca precisa pegar os códigos montados');
   assert.ok(codes.has('post_cancelado') && codes.has('login_cancelado'), 'a busca precisa pegar os códigos do ternário');
   codes.add('sessao_expirada'); // vem do painel, quando a sessão vence
   assert.ok(codes.size >= 8);
@@ -64,6 +70,9 @@ test('todo código de erro que o servidor devolve tem texto nos dois idiomas', (
     assert.ok(STRINGS.pt[`err_${code}`], `português sem texto para o erro ${code}`);
   }
   for (const m of server.matchAll(/succeed\('(\w+)'\)/g)) assert.ok(STRINGS.en[`ok_${m[1]}`], `sem texto para o sucesso ${m[1]}`);
+  for (const code of templated(/succeed\(`\$\{feature\}_(\w+)`\)/g)) {
+    assert.ok(STRINGS.en[`ok_${code}`] && STRINGS.pt[`ok_${code}`], `sem texto para o sucesso ${code}`);
+  }
 });
 
 test('textos com HTML não carregam script nem eventos', () => {

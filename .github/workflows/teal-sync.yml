@@ -1,0 +1,45 @@
+name: Envio ao Teal.fm
+
+# A cada 15 minutos, pede à função `auth` que envie ao Teal.fm os scrobbles novos de quem
+# ligou a opção no painel. Quem grava é a função (ela guarda as sessões do Bluesky); aqui
+# só se chama o endpoint interno com o segredo do job.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+# O repositório é público: o log é visível. A resposta da função só traz contagens, e o
+# passo abaixo imprime só essas contagens.
+permissions:
+  contents: read
+
+concurrency:
+  group: teal-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Enviar os scrobbles pendentes
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          JOB_SECRET: ${{ secrets.WEEKLY_JOB_SECRET }}
+        run: |
+          endpoint="$SUPABASE_URL/functions/v1/auth/internal/teal"
+          # Até 4 voltas: cada volta passa por todas as pessoas (20 por chamada) e envia até
+          # 50 músicas de cada; outra volta só acontece se alguém ainda tinha mais pendentes.
+          for pass in 1 2 3 4; do
+            cursor=0
+            more=0
+            while [ "$cursor" != "null" ]; do
+              body=$(curl -sS --fail-with-body --max-time 120 -X POST "$endpoint" \
+                -H "x-job-secret: $JOB_SECRET" -H 'content-type: application/json' \
+                -d "{\"cursor\":$cursor}") || { echo "falha na chamada"; exit 1; }
+              echo "$body" | jq -c '{users, sent, failed, reauth, more_pending}'
+              more=$((more + $(echo "$body" | jq '.more_pending // 0')))
+              cursor=$(echo "$body" | jq '.next')
+            done
+            [ "$more" -eq 0 ] && break
+          done
