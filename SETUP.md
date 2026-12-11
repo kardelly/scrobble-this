@@ -73,6 +73,32 @@ No painel do Supabase: **Table Editor → scrobbles** deve mostrar as músicas o
 
 ## Envio ao Teal.fm
 Quem liga **Enviar ao Teal.fm** no painel dá ao app a permissão de criar registros
-`fm.teal.feed.play` na própria conta do Bluesky. O workflow `teal-sync.yml` roda a cada 15
-minutos e chama a função `auth`, que envia os scrobbles novos. Ele usa os mesmos segredos
-`SUPABASE_URL` e `WEEKLY_JOB_SECRET` do post semanal, e a função precisa da `SESSION_ENC_KEY`.
+`fm.teal.feed.play` na própria conta do Bluesky. Quem chama a função `auth` a cada 15 minutos
+é o `pg_cron` do Supabase (o cron do GitHub atrasava e pulava execuções). A função precisa da
+`SESSION_ENC_KEY` e do `WEEKLY_JOB_SECRET`, o mesmo segredo do post semanal.
+
+Agendamento, uma vez só, no SQL Editor (troque o segredo pelo valor de `WEEKLY_JOB_SECRET`, que
+nunca deve ir para o repositório):
+
+```sql
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+select vault.create_secret('COLE_AQUI_O_SEGREDO', 'teal_job_secret', 'Segredo do /internal/teal');
+
+select cron.schedule('teal-sync', '*/15 * * * *', $$
+  select net.http_post(
+    url := 'https://<ref-do-projeto>.supabase.co/functions/v1/auth/internal/teal',
+    headers := jsonb_build_object(
+      'content-type', 'application/json',
+      'x-job-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'teal_job_secret')
+    ),
+    body := '{"cursor":0}'::jsonb,
+    timeout_milliseconds := 60000
+  );
+$$);
+```
+
+Cada chamada processa até 20 pessoas. Ao trocar o `WEEKLY_JOB_SECRET`, atualize também o
+segredo no Vault. Para desligar: `select cron.unschedule('teal-sync');`. O workflow
+`teal-sync.yml` ficou só como disparo manual (usa `SUPABASE_URL` e `WEEKLY_JOB_SECRET`).

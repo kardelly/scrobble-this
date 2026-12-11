@@ -1,11 +1,10 @@
 name: Envio ao Teal.fm
 
-# A cada 15 minutos, pede à função `auth` que envie ao Teal.fm os scrobbles novos de quem
-# ligou a opção no painel. Quem grava é a função (ela guarda as sessões do Bluesky); aqui
-# só se chama o endpoint interno com o segredo do job.
+# Disparo manual do envio ao Teal.fm. O agendamento (a cada 15 minutos) roda no Supabase,
+# com pg_cron (veja SETUP.md), porque o cron do GitHub atrasa ou pula execuções. Quem grava
+# é a função `auth` (ela guarda as sessões do Bluesky); aqui só se chama o endpoint interno
+# com o segredo do job.
 on:
-  schedule:
-    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 # O repositório é público: o log é visível. A resposta da função só traz contagens, e o

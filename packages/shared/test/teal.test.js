@@ -401,9 +401,10 @@ test('dados: ligar grava a data de início; reconectar sem data não mexe nela',
 });
 
 // ---------- workflow ----------
-test('o workflow do Teal roda a cada 15 minutos e não imprime nada da pessoa', () => {
+test('o workflow do Teal é só manual (o cron fica no Supabase) e não imprime nada da pessoa', () => {
   const wf = readFileSync(new URL('../../../.github/workflows/teal-sync.yml', import.meta.url), 'utf8');
-  assert.match(wf, /cron: '\*\/15 \* \* \* \*'/);
+  assert.match(wf, /workflow_dispatch:/);
+  assert.ok(!/^\s*schedule:/m.test(wf), 'o agendamento é do pg_cron, não do GitHub');
   assert.match(wf, /internal\/teal/);
   assert.match(wf, /secrets\.WEEKLY_JOB_SECRET/);
   assert.ok(!/set -x/.test(wf), 'set -x imprimiria o segredo e as respostas');

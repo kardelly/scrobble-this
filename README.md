@@ -25,7 +25,7 @@ YouTube Music ──► Chrome extension ──► API (Supabase Edge Function) 
         GitHub Actions (Sundays) ◄─────────────────┤
           sums up the week ► renders the image ► Edge Function posts to Bluesky
                                                    │
-        GitHub Actions (every 15 min) ◄────────────┘
+        Supabase pg_cron (every 15 min) ◄──────────┘
           Edge Function writes new scrobbles to your Bluesky account as Teal.fm plays
 ```
 
@@ -47,7 +47,7 @@ YouTube Music ──► Chrome extension ──► API (Supabase Edge Function) 
 | `supabase/functions` | `api` (receives scrobbles) and `auth` (sign-in, panel, weekly post, Teal.fm) |
 | `supabase/migrations` | Database changes, applied in order |
 | `site` | Website, panel and privacy policy (GitHub Pages) |
-| `.github/workflows` | Sunday post, Teal.fm sync and site deploy |
+| `.github/workflows` | Sunday post, manual Teal.fm sync and site deploy |
 
 ## Running it yourself
 
@@ -78,7 +78,7 @@ Environment variables (never in the code):
 
 ## Teal.fm sync
 
-GitHub Actions (`teal-sync.yml`) runs every 15 minutes and calls the `auth` function's internal endpoint (`/internal/teal`). The function goes through everyone who turned Teal.fm on, sends up to 50 pending scrobbles per person in one `applyWrites` call and marks them as sent. Only scrobbles played after the person turned it on are sent. The workflow uses the `SUPABASE_URL` and `WEEKLY_JOB_SECRET` secrets and prints only counts.
+Supabase `pg_cron` runs every 15 minutes and calls the `auth` function's internal endpoint (`/internal/teal`). The function goes through everyone who turned Teal.fm on, sends up to 50 pending scrobbles per person in one `applyWrites` call and marks them as sent. Only scrobbles played after the person turned it on are sent. The job secret is kept in Supabase Vault. GitHub's own scheduler delayed or skipped runs, so `teal-sync.yml` is now only a manual trigger (`WEEKLY_JOB_SECRET`, prints only counts).
 
 ## Privacy and security
 
