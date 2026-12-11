@@ -86,4 +86,4 @@ Environment variables (never in the code):
 
 ## License
 
-[MIT](LICENSE). An independent project, not affiliated with YouTube, Google or Bluesky.
+[MIT](LICENSE). An independent project, not affiliated with YouTube, Google, Bluesky or Teal.fm.
