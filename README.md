@@ -1,6 +1,6 @@
 # scrobble this
 
-Scrobbles the songs you play on **YouTube Music** (like Last.fm does) and, once a week, posts to your **Bluesky** a collage of your most-played artists.
+Scrobbles the songs you play on **YouTube Music** (like Last.fm does), posts a weekly collage of your most-played artists to your **Bluesky** and, if you want, sends every song to **[Teal.fm](https://teal.fm)**.
 
 ![Example of the weekly collage](docs/montagem-exemplo.jpg)
 
@@ -22,15 +22,19 @@ YouTube Music ──► Chrome extension ──► API (Supabase Edge Function) 
   (open tab)       tracks what you      validates and stores              scrobbles
                    actually heard
                                                    │
-        GitHub Actions (Sundays) ◄─────────────────┘
+        GitHub Actions (Sundays) ◄─────────────────┤
           sums up the week ► renders the image ► Edge Function posts to Bluesky
+                                                   │
+        GitHub Actions (every 15 min) ◄────────────┘
+          Edge Function writes new scrobbles to your Bluesky account as Teal.fm plays
 ```
 
 - **Extension:** reads the track playing in the player and only scrobbles it once you've heard half of it (or 4 minutes), the same rule Last.fm uses. If the API is down, it keeps a local queue and retries later.
 - **API:** accepts scrobbles signed with a personal token. The database stores only a **hash** of the token.
-- **Sign-in and panel:** Bluesky OAuth, asking only to confirm who you are. In the panel you connect the extension, turn the weekly post on or off, pick the post language (English or Portuguese) and can delete all your data.
-- **Teal.fm:** if you turn it on, every new scrobble is also written to your Bluesky account as an `fm.teal.feed.play` record, every 15 minutes or so. It asks Bluesky for one permission (create Teal plays) and shares the stored session with the weekly post.
-- **Weekly post:** adds up the last 7 days, groups by artist, renders a 1080 px image (JPEG under 1 MB) with alt text and posts it to the Bluesky of everyone who turned it on. Weeks with fewer than 5 songs are skipped. The permission to post (create posts and upload images, nothing else) is requested only when you turn the post on, and the Bluesky session is stored encrypted.
+- **Sign-in and panel:** Bluesky OAuth, asking only to confirm who you are. In the panel you see your history, connect the extension, turn the weekly post and Teal.fm on or off, pick the post language (English or Portuguese) and can delete all your data.
+- **Teal.fm:** if you turn it on, every scrobble from then on is also written to your Bluesky account as an `fm.teal.feed.play` record, every 15 minutes or so. It asks Bluesky for one permission (create Teal plays). Records use stable keys, so a retry never creates a duplicate.
+- **Weekly post:** adds up the last 7 days, groups by artist, renders a 1080 px image (JPEG under 1 MB) with alt text and posts it to the Bluesky of everyone who turned it on. Weeks with fewer than 5 songs are skipped. The permission to post (create posts and upload images, nothing else) is requested only when you turn the post on.
+- **One Bluesky session for both:** the weekly post and Teal.fm share one stored session, encrypted with AES-GCM. Turning one on also asks again for the other's permission if it's on, and the session is revoked only when both are off.
 
 ## Layout
 
@@ -40,7 +44,7 @@ YouTube Music ──► Chrome extension ──► API (Supabase Edge Function) 
 | `packages/collage` | Collage renderer (`sharp`) |
 | `packages/weekly` | Weekly summary and the Sunday job |
 | `packages/shared` | Tests for the shared rules and the backend |
-| `supabase/functions` | `api` (receives scrobbles) and `auth` (sign-in, panel, publishing) |
+| `supabase/functions` | `api` (receives scrobbles) and `auth` (sign-in, panel, weekly post, Teal.fm) |
 | `supabase/migrations` | Database changes, applied in order |
 | `site` | Website, panel and privacy policy (GitHub Pages) |
 | `.github/workflows` | Sunday post, Teal.fm sync and site deploy |
@@ -72,11 +76,16 @@ Environment variables (never in the code):
 | `WEEKLY_JOB_SECRET` | `--publish` only: authorizes the job with the publishing function |
 | `MIN_TRACKS` | minimum songs in a week (default 5) |
 
+## Teal.fm sync
+
+GitHub Actions (`teal-sync.yml`) runs every 15 minutes and calls the `auth` function's internal endpoint (`/internal/teal`). The function goes through everyone who turned Teal.fm on, sends up to 50 pending scrobbles per person in one `applyWrites` call and marks them as sent. Only scrobbles played after the person turned it on are sent. The workflow uses the `SUPABASE_URL` and `WEEKLY_JOB_SECRET` secrets and prints only counts.
+
 ## Privacy and security
 
 - The repository is public: **no key or token** belongs in the code. `.gitignore` already excludes `.env` and `out/`.
 - The extension token lives only in the browser; the database keeps just its hash.
 - The Actions log is public, so the job prints only counts: no names, handles, DIDs or post content.
+- Teal.fm plays live in each person's Bluesky account and are public there, like posts. Turning Teal.fm off stops new ones; plays already sent stay in the account.
 - Listening history is personal data. See the [privacy policy](https://kardelly.github.io/scrobble-this/privacidade.html).
 
 ## Limitations
